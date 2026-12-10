@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>卖家规则手册</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE work: an exact rule reference for product, ops and engineering
+   IDEA a transit authority's operating rulebook: one decision ladder, numbered conditions, a working fare machine
+   PICTURE the daily decision ladder drawn large, then a live tier calculator
+   COLOUR deep green #00463c first band, white body, coral for bad tiers, lime-green for good tiers
+   TYPE Inter Tight 700 for titles, Inter + Noto Sans SC for text
+   LAYOUT laptop: title, lead and nav over the ladder; calculator inputs left, sticky result right; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1412);--ink:light-dark(#14201d,#e7efec);--mute:light-dark(#55635f,#9fb0ab);--rule:light-dark(#d9e2df,#26332f);--panel:light-dark(#f3f7f5,#15201d);--green:#00463c;--bad:light-dark(#ffe3dd,#3a1d18);--badInk:light-dark(#8c2a1a,#ffb3a6);--badLine:light-dark(#e9a596,#7a3a2e);--good:light-dark(#e3f3ea,#17301f);--goodInk:light-dark(#195c3c,#b9e5c9);--goodLine:light-dark(#8cc7a5,#3d7656);--node:light-dark(#f1f0ec,#1b2522);--nodeLine:light-dark(#b9b8b0,#3b4844);--line:light-dark(#8c918e,#7d8a86)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:16px}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight","Noto Sans SC",sans-serif;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,48px);margin:0 0 12px}
+h2{font-size:clamp(26px,3.2vw,32px);margin:56px 0 12px;padding-top:20px;border-top:2px solid var(--ink)}
+h3{font-size:22px;margin:40px 0 10px}
+h4{font-size:17px;margin:26px 0 8px}
+p{margin:0 0 12px;max-width:76ch}
+ul,ol{padding-left:22px;margin:6px 0 14px}li{margin:4px 0;max-width:76ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--green);color:#fff}
+.top p{color:#d5e6e0}
+.lead{font-size:18px;max-width:66ch}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+nav a{color:#fff;text-decoration:none;border:1px solid #4f7f74;border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap}
+nav a:hover{background:#0d5a4e}
+.flow{background:var(--bg);border-radius:12px;padding:20px clamp(10px,2vw,28px);margin-top:24px}
+.flow svg{display:block;width:100%;max-width:860px;height:auto;margin:0 auto}
+.flow text{font-family:Inter,"Noto Sans SC",sans-serif}
+.tw{overflow-x:auto;margin:10px 0 14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13.5px;border-bottom:1.5px solid var(--ink);white-space:nowrap}
+.f{font-family:ui-monospace,Menlo,Consolas,"Noto Sans SC",monospace;font-size:14.5px;background:var(--panel);border-left:3px solid var(--green);padding:8px 12px;margin:6px 0;overflow-wrap:anywhere}
+:root[data-theme=dark] .f{border-color:#5fb39f}
+.doc{max-width:1180px;margin:0 auto}
+.calc{background:var(--panel);border-radius:14px;padding:clamp(16px,2.4vw,28px);margin:20px 0 10px}
+.calc h3{margin-top:0}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+.presets button{font:14px Inter,"Noto Sans SC",sans-serif;padding:0 14px;height:40px;border-radius:999px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.presets button:hover,.presets button.on{border-color:var(--green);background:light-dark(#e6efec,#183530)}
+.cg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+fieldset{border:1px solid var(--rule);border-radius:10px;padding:10px 14px 14px;margin:0 0 12px;background:var(--bg)}
+legend{font-weight:600;font-size:14px;padding:0 6px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fg label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--mute)}
+select,input{font:16px Inter,"Noto Sans SC",sans-serif;height:42px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+select:focus,input:focus{outline:2px solid #2a8c78;outline-offset:1px}
+input:disabled,select:disabled{opacity:.45}
+.res{position:sticky;top:12px}
+.tiers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tier{border-radius:10px;padding:12px 14px;border:1px solid var(--rule);background:var(--bg)}
+.tier .k{font-size:13px;color:var(--mute)}
+.tier .v{font-family:"Inter Tight","Noto Sans SC",sans-serif;font-size:clamp(26px,3.4vw,34px);font-weight:700;line-height:1.2}
+.tier.b{background:var(--bad);border-color:var(--badLine);color:var(--badInk)}
+.tier.g{background:var(--good);border-color:var(--goodLine);color:var(--goodInk)}
+.tier.b .k,.tier.g .k{color:inherit;opacity:.85}
+.box{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;margin-top:10px;font-size:14.5px}
+.box b{display:block;margin-bottom:4px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:3px 9px;border-radius:999px;background:var(--bad);color:var(--badInk);white-space:nowrap}
+.chip.ok{background:var(--good);color:var(--goodInk)}
+.mt{width:100%;font-size:14px}.mt td{padding:4px 0;border:0}.mt td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:13.5px;color:var(--mute);margin-top:8px}
+@media(max-width:860px){.cg{grid-template-columns:minmax(0,1fr)}.res{position:static}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}h2{margin-top:40px}}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
+.tabs button{font:600 16px Inter,"Noto Sans SC",sans-serif;height:46px;padding:0 20px;border-radius:10px 10px 0 0;border:0;background:#0b5549;color:#cfe3dc;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs button:focus-visible{outline:2px solid #b9f0dc;outline-offset:2px}
+.head{padding-bottom:0}
+.tabp[hidden]{display:none}
+.sub{background:var(--green);color:#fff}
+.sub p{color:#d5e6e0}
+.tabp h2:first-child{margin-top:0}
+#tab-fund h1,#tab-fund h2,#tab-fund h3{font-family:"Inter Tight","Noto Sans SC",sans-serif;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+#tab-fund h1{font-size:clamp(32px,4.6vw,48px);margin:0 0 12px}
+#tab-fund h2{font-size:clamp(24px,3vw,30px);margin:0 0 10px}
+#tab-fund h3{font-size:18px;margin:28px 0 8px}
+#tab-fund p{margin:0 0 12px;max-width:72ch}
+#tab-fund .band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+#tab-fund .wrap{max-width:1180px;margin:0 auto}
+#tab-fund .top{background:var(--green);color:#fff}
+#tab-fund .top p{color:#d5e6e0}
+#tab-fund .lead{font-size:18px;max-width:64ch}
+#tab-fund nav.scroll{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+#tab-fund nav a{color:#fff;text-decoration:none;border:1px solid #4f7f74;border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap}
+#tab-fund nav a:hover{background:#0d5a4e}
+#tab-fund .concepts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}
+#tab-fund .cc{background:#0b5549;border-radius:10px;padding:14px 16px}
+#tab-fund .cc b{display:block;font-family:"Inter Tight","Noto Sans SC",sans-serif;font-size:19px;color:#fff;margin-bottom:4px}
+#tab-fund .cc span{font-size:14px;color:#cfe3dc}
+#tab-fund .tl{background:var(--panel);border-radius:12px;padding:18px clamp(14px,2vw,24px) 14px;margin-top:22px;color:var(--ink)}
+#tab-fund .axis,#tab-fund .row .bars{position:relative}
+#tab-fund .axis{height:40px;margin-left:var(--lab);font-size:13px;color:var(--mute)}
+#tab-fund .axis span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+#tab-fund .axis span.s{transform:none}#tab-fund .axis span.e{transform:translateX(-100%)}
+#tab-fund .axis span.lo{top:18px}
+#tab-fund .row{display:grid;grid-template-columns:var(--lab) minmax(0,1fr);align-items:center;padding:8px 0;border-top:1px solid var(--rule)}
+#tab-fund .tl{--lab:170px}
+#tab-fund .row .who b{display:block;font-size:15px}#tab-fund .row .who small{color:var(--mute);font-size:13px}
+#tab-fund .bars{display:grid;gap:3px}
+#tab-fund .lane{position:relative;height:24px}
+#tab-fund .seg{position:absolute;top:0;bottom:0;border-radius:4px;font-size:12.5px;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+#tab-fund .h{background:var(--coralBg);color:var(--coralInk)}
+#tab-fund .r{background:var(--relBg);color:var(--relInk)}
+#tab-fund .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+#tab-fund .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#tab-fund .tw{overflow-x:auto;margin:10px 0 6px}
+#tab-fund table{border-collapse:collapse;width:100%;font-size:15px}
+#tab-fund th,#tab-fund td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+#tab-fund th{font-weight:600;color:var(--mute);font-size:13.5px;border-bottom:1.5px solid var(--ink)}
+#tab-fund td.n,#tab-fund th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#tab-fund .rule{border-left:3px solid var(--green);padding:2px 0 2px 14px;margin:14px 0;font-weight:500}
+#tab-fund .note{background:var(--panel);border-radius:10px;padding:12px 16px;font-size:15px;margin:12px 0}
+#tab-fund .sec{border-top:1px solid var(--rule)}
+#tab-fund .calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
+#tab-fund .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#tab-fund .form label{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--mute)}
+#tab-fund select,#tab-fund input{font:16px Inter,"Noto Sans SC",sans-serif;height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+#tab-fund select:focus,#tab-fund input:focus{outline:2px solid #2a8c78;outline-offset:1px}
+#tab-fund select:disabled,#tab-fund input:disabled{opacity:.45}
+#tab-fund .out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#tab-fund .kpi{background:var(--panel);border-radius:10px;padding:12px 14px}
+#tab-fund .kpi .k{font-size:13.5px;color:var(--mute)}
+#tab-fund .kpi .v{font-family:"Inter Tight",sans-serif;font-size:clamp(24px,3vw,30px);font-weight:700;white-space:nowrap}
+#tab-fund .kpi .d{font-size:13px;color:var(--mute)}
+#tab-fund .pay{margin-top:12px;background:var(--panel);border-radius:10px;padding:12px 14px;font-size:15px}
+#tab-fund .pay div{padding:3px 0}
+#tab-fund .warn{color:var(--coralInk)}
+#tab-fund ul{padding-left:20px;margin:6px 0 12px}#tab-fund li{margin:4px 0;max-width:72ch}
+@media(max-width:860px){#tab-fund .concepts{grid-template-columns:minmax(0,1fr)}#tab-fund .calc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#tab-fund .tl{--lab:0px}#tab-fund .row{grid-template-columns:minmax(0,1fr)}#tab-fund .row .who{margin-bottom:6px}#tab-fund .axis{margin-left:0}#tab-fund .axis span{font-size:11.5px}#tab-fund .seg{font-size:11.5px;padding:0 5px}#tab-fund .form,#tab-fund .out{grid-template-columns:minmax(0,1fr)}#tab-fund table{font-size:13px}#tab-fund th,#tab-fund td{padding:6px 5px}}
+
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+body{background:#fff}
+.top,.sub,#tab-fund .top{background:#fff;color:var(--ink)}
+.top p,.sub p,#tab-fund .top p{color:var(--mute)}
+.head{border-bottom:1px solid var(--rule)}
+.top h1{color:var(--green)}
+nav a,#tab-fund nav a{color:var(--green);border-color:#b8cfc8}
+nav a:hover,#tab-fund nav a:hover{background:#eaf3f0}
+.tabs{gap:4px;margin-top:18px}
+.tabs button{background:transparent;color:var(--mute);border-radius:0;border-bottom:3px solid transparent;padding:0 18px}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:transparent;color:var(--green);border-bottom-color:var(--green)}
+.tabs button:focus-visible{outline:2px solid #2a8c78}
+.flow{background:#f6f8f7;border:1px solid var(--rule)}
+#tab-fund .cc{background:#f3f7f5;border:1px solid var(--rule)}
+#tab-fund .cc b{color:var(--green)}
+#tab-fund .cc span{color:var(--mute)}
+#tab-fund .tl{background:#f6f8f7;border:1px solid var(--rule)}
+:root{--coral:#ff6f59;--coralBg:#ffe3dd;--coralInk:#8c2a1a;--relBg:#e6f5c8;--relInk:#2c4a12;--lime:#e6f5c8;--limeInk:#2c4a12}
+#tab-fund h2{border-top:0;padding-top:0;margin:0 0 10px}
+
+#tab-sort .tg{display:inline-block;font-size:12.5px;padding:1px 8px;border-radius:999px;background:var(--panel);color:var(--mute);border:1px solid var(--rule);white-space:nowrap}
+#tab-sort .tg.ok{background:var(--good);color:var(--goodInk);border-color:var(--goodLine)}
+#tab-sort .tg.q{background:var(--bad);color:var(--badInk);border-color:var(--badLine)}
+#tab-sort .rk input,#tab-sort .rk select{height:38px;font-size:14.5px;padding:0 8px;min-width:84px}
+#tab-sort .rk td{vertical-align:middle}
+
+#tab-tier .ind td{font-size:14px}
+#tab-tier .ind td:first-child{font-weight:600;min-width:120px}
+#tab-tier .ind td:nth-child(3){min-width:260px}
+#tab-tier .ind td:nth-child(4){min-width:220px}
+#tab-tier .ind tr.grp td{background:var(--panel);color:var(--green);font-weight:700;font-size:13.5px}
+#tab-tier .use{background:var(--panel);border-radius:8px;padding:8px 12px;font-size:14.5px;max-width:none}
+#tab-tier .doc a{color:var(--green)}
+
+details.fold{margin:10px 0 14px}details.fold summary{cursor:pointer;color:var(--green);font-weight:600;padding:6px 0}
+#tab-level .doc a,#tab-sort .doc a,#tab-fund a{color:var(--green)}
+#tab-fund .tg{display:inline-block;font-size:12.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--badLine);background:var(--bad);color:var(--badInk);white-space:nowrap;margin-right:6px}
+#tab-fund #fover h2{margin-top:0}
+</style>
+</head>
+<body>
+<header class="band top head">
+<div class="wrap">
+<h1>卖家规则手册</h1>
+<p class="lead">档位决定流量，段位决定额度，资金规则决定押多少钱、押多久，排序规则决定商品排在哪里。四部分分别见下方标签页。</p>
+<div class="tabs" role="tablist" aria-label="规则分类">
+<button role="tab" id="tb-tier" aria-controls="tab-tier" aria-selected="true">档位规则</button>
+<button role="tab" id="tb-level" aria-controls="tab-level" aria-selected="false">段位规则</button>
+<button role="tab" id="tb-fund" aria-controls="tab-fund" aria-selected="false">资金规则</button>
+<button role="tab" id="tb-sort" aria-controls="tab-sort" aria-selected="false">排序规则</button>
+</div>
+</div>
+</header>
+
+<section class="tabp" id="tab-tier" role="tabpanel" aria-labelledby="tb-tier">
+<div class="band sub"><div class="wrap">
+<p class="lead">档位描述卖家现在的状态，每天判定一次，分三步：第一步算指标，第二步用指标做条件判定得出当日判定，第三步按变化规则得出最终档位。最终档位决定展示、排序、上新和提现方式。</p>
+<nav><a href="#t1">档位是什么</a><a href="#t21">第一步 算指标</a><a href="#t22">第二步 条件判定</a><a href="#t23">第三步 变化规则</a><a href="#calc">档位计算器</a><a href="#t3">各档位的后果</a><a href="#t4">人工介入点</a><a href="#t5">卖家看到什么</a><a href="#t6">参数一览</a></nav>
+<div class="flow" aria-label="档位判定三步流程"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 944" role="img" font-family="Inter, Noto Sans SC, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif"><title>档位判定三步流程</title><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#8c918e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#00463c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect width="920" height="944" fill="#f6f8f7"/><rect x="24" y="24" width="872" height="170" rx="12" fill="#ffffff" stroke="#d9e2df"/><path d="M24 74 L24 36 Q24 24 36 24 L884 24 Q896 24 896 36 L896 74 Z" fill="#00463c"/><text x="44" y="49" font-size="17" font-weight="700" fill="#ffffff" text-anchor="start" dominant-baseline="central">第一步：算指标</text><text x="179" y="50" font-size="13" font-weight="400" fill="#cfe3dc" text-anchor="start" dominant-baseline="central">只产出指标，不产生任何档位</text><text x="876" y="50" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="end" dominant-baseline="central">产出：指标</text><text x="44" y="113" font-size="12.5" font-weight="600" fill="#55635f" text-anchor="start" dominant-baseline="central">用到的数据</text><rect x="134" y="98" width="51.0" height="30" rx="15" fill="#f1f0ec" stroke="#b9b8b0"/><text x="159.5" y="113" font-size="13" font-weight="500" fill="#14201d" text-anchor="middle" dominant-baseline="central">订单</text><rect x="193.0" y="98" width="78.0" height="30" rx="15" fill="#f1f0ec" stroke="#b9b8b0"/><text x="232.0" y="113" font-size="13" font-weight="500" fill="#14201d" text-anchor="middle" dominant-baseline="central">安全事件</text><rect x="279.0" y="98" width="78.0" height="30" rx="15" fill="#f1f0ec" stroke="#b9b8b0"/><text x="318.0" y="113" font-size="13" font-weight="500" fill="#14201d" text-anchor="middle" dominant-baseline="central">资金快照</text><rect x="365.0" y="98" width="78.0" height="30" rx="15" fill="#f1f0ec" stroke="#b9b8b0"/><text x="404.0" y="113" font-size="13" font-weight="500" fill="#14201d" text-anchor="middle" dominant-baseline="central">卖家资料</text><text x="44" y="157" font-size="12.5" font-weight="600" fill="#55635f" text-anchor="start" dominant-baseline="central">算出的指标</text><rect x="134" y="142" width="78.0" height="30" rx="15" fill="#e3f3ea" stroke="#8cc7a5"/><text x="173.0" y="157" font-size="13" font-weight="500" fill="#195c3c" text-anchor="middle" dominant-baseline="central">订单表现</text><rect x="220.0" y="142" width="78.0" height="30" rx="15" fill="#e3f3ea" stroke="#8cc7a5"/><text x="259.0" y="157" font-size="13" font-weight="500" fill="#195c3c" text-anchor="middle" dominant-baseline="central">账号夺回</text><rect x="306.0" y="142" width="78.0" height="30" rx="15" fill="#e3f3ea" stroke="#8cc7a5"/><text x="345.0" y="157" font-size="13" font-weight="500" fill="#195c3c" text-anchor="middle" dominant-baseline="central">安全事件</text><rect x="392.0" y="142" width="51.0" height="30" rx="15" fill="#e3f3ea" stroke="#8cc7a5"/><text x="417.5" y="157" font-size="13" font-weight="500" fill="#195c3c" text-anchor="middle" dominant-baseline="central">资金</text><rect x="451.0" y="142" width="51.0" height="30" rx="15" fill="#e3f3ea" stroke="#8cc7a5"/><text x="476.5" y="157" font-size="13" font-weight="500" fill="#195c3c" text-anchor="middle" dominant-baseline="central">资历</text><path d="M460.0 198 L460.0 224" stroke="#00463c" stroke-width="2.2" fill="none" marker-end="url(#ag)"/><text x="476.0" y="211" font-size="13" font-weight="600" fill="#00463c" text-anchor="start" dominant-baseline="central">指标</text><rect x="24" y="232" width="872" height="482" rx="12" fill="#ffffff" stroke="#d9e2df"/><path d="M24 282 L24 244 Q24 232 36 232 L884 232 Q896 232 896 244 L896 282 Z" fill="#00463c"/><text x="44" y="257" font-size="17" font-weight="700" fill="#ffffff" text-anchor="start" dominant-baseline="central">第二步：条件判定</text><text x="196" y="258" font-size="13" font-weight="400" fill="#cfe3dc" text-anchor="start" dominant-baseline="central">拿指标从严到宽逐级检查，命中即停</text><text x="876" y="258" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="end" dominant-baseline="central">产出：当日判定</text><text x="44" y="302" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="start" dominant-baseline="central">前三级是“任一条件成立即命中”，优选是“全部条件成立才命中”；都不命中为标准。</text><rect x="134" y="326" width="330" height="44" rx="8" fill="#f1f0ec" stroke="#b9b8b0"/><text x="299.0" y="348" font-size="14" font-weight="400" fill="#14201d" text-anchor="middle" dominant-baseline="central">命中任一封禁条件？</text><path d="M464 348 L564 348" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar)"/><text x="515.0" y="338" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="middle" dominant-baseline="central">是</text><rect x="566" y="328" width="220" height="40" rx="8" fill="#ffe3dd" stroke="#e9a596"/><text x="676.0" y="348" font-size="14" font-weight="700" fill="#8c2a1a" text-anchor="middle" dominant-baseline="central">当日判定：封禁</text><path d="M299.0 370 L299.0 389" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar)"/><text x="313.0" y="381.0" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="start" dominant-baseline="central">否</text><rect x="134" y="392" width="330" height="44" rx="8" fill="#f1f0ec" stroke="#b9b8b0"/><text x="299.0" y="414" font-size="14" font-weight="400" fill="#14201d" text-anchor="middle" dominant-baseline="central">命中任一限制条件？</text><path d="M464 414 L564 414" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar)"/><text x="515.0" y="404" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="middle" dominant-baseline="central">是</text><rect x="566" y="394" width="220" height="40" rx="8" fill="#ffe3dd" stroke="#e9a596"/><text x="676.0" y="414" font-size="14" font-weight="700" fill="#8c2a1a" text-anchor="middle" dominant-baseline="central">当日判定：限制</text><path d="M299.0 436 L299.0 455" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar)"/><text x="313.0" y="447.0" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="start" dominant-baseline="central">否</text><rect x="134" y="458" width="330" height="44" rx="8" fill="#f1f0ec" stroke="#b9b8b0"/><text x="299.0" y="480" font-size="14" font-weight="400" fill="#14201d" text-anchor="middle" dominant-baseline="central">命中任一观察条件？</text><path d="M464 480 L564 480" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar)"/><text x="515.0" y="470" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="middle" dominant-baseline="central">是</text><rect x="566" y="460" width="220" height="40" rx="8" fill="#ffe3dd" stroke="#e9a596"/><text x="676.0" y="480" font-size="14" font-weight="700" fill="#8c2a1a" text-anchor="middle" dominant-baseline="central">当日判定：观察</text><path d="M299.0 502 L299.0 521" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar)"/><text x="313.0" y="513.0" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="start" dominant-baseline="central">否</text><rect x="134" y="524" width="330" height="44" rx="8" fill="#f1f0ec" stroke="#b9b8b0"/><text x="299.0" y="546" font-size="14" font-weight="400" fill="#14201d" text-anchor="middle" dominant-baseline="central">仍在新手期？</text><path d="M464 546 L564 546" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar)"/><text x="515.0" y="536" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="middle" dominant-baseline="central">是</text><rect x="566" y="526" width="220" height="40" rx="8" fill="#e3f3ea" stroke="#8cc7a5"/><text x="676.0" y="546" font-size="14" font-weight="700" fill="#195c3c" text-anchor="middle" dominant-baseline="central">当日判定：新手</text><path d="M299.0 568 L299.0 587" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar)"/><text x="313.0" y="579.0" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="start" dominant-baseline="central">否</text><rect x="134" y="590" width="330" height="44" rx="8" fill="#f1f0ec" stroke="#b9b8b0"/><text x="299.0" y="612" font-size="14" font-weight="400" fill="#14201d" text-anchor="middle" dominant-baseline="central">满足优选全部条件？</text><path d="M464 612 L564 612" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar)"/><text x="515.0" y="602" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="middle" dominant-baseline="central">是</text><rect x="566" y="592" width="220" height="40" rx="8" fill="#e3f3ea" stroke="#8cc7a5"/><text x="676.0" y="612" font-size="14" font-weight="700" fill="#195c3c" text-anchor="middle" dominant-baseline="central">当日判定：优选</text><path d="M299.0 634 L299.0 676 L564 676" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar)"/><text x="313.0" y="655.0" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="start" dominant-baseline="central">否</text><rect x="566" y="656" width="220" height="40" rx="8" fill="#e3f3ea" stroke="#8cc7a5"/><text x="676.0" y="676" font-size="14" font-weight="700" fill="#195c3c" text-anchor="middle" dominant-baseline="central">当日判定：标准</text><path d="M460.0 718 L460.0 744" stroke="#00463c" stroke-width="2.2" fill="none" marker-end="url(#ag)"/><text x="476.0" y="731" font-size="13" font-weight="600" fill="#00463c" text-anchor="start" dominant-baseline="central">当日判定 + 上一日档位状态</text><rect x="24" y="752" width="872" height="168" rx="12" fill="#ffffff" stroke="#d9e2df"/><path d="M24 802 L24 764 Q24 752 36 752 L884 752 Q896 752 896 764 L896 802 Z" fill="#00463c"/><text x="44" y="777" font-size="17" font-weight="700" fill="#ffffff" text-anchor="start" dominant-baseline="central">第三步：变化规则</text><text x="196" y="778" font-size="13" font-weight="400" fill="#cfe3dc" text-anchor="start" dominant-baseline="central">当日判定还不是最终档位</text><text x="876" y="778" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="end" dominant-baseline="central">产出：最终档位</text><text x="44" y="839" font-size="13.5" font-weight="400" fill="#14201d" text-anchor="start" dominant-baseline="central">变差：当日生效。</text><text x="44" y="865" font-size="13.5" font-weight="400" fill="#14201d" text-anchor="start" dominant-baseline="central">变好：需要时间。进入优选、从观察恢复，都要连续 7 天达标；行为类限制要等固定期满；资金类限制补足后恢复。</text><text x="44" y="891" font-size="13.5" font-weight="400" fill="#14201d" text-anchor="start" dominant-baseline="central">封禁：不自动解除，只能通过申诉撤销。</text></svg></div>
+</div></div>
+<main class="band"><div class="doc">
+<p>依据：《卖家档位体系 · 完整定义 V1》（2026-11-30 修订）、《卖家等级体系 · 完整设计 V1》、《账号交易卖家管理规则 · 可执行规格 V1》、《卖家管理规则 · 可执行规格 V1》。各文件冲突处以较新文件为准。数值均为 V1 初始值。</p>
+<p>文档日期：2026-12-09</p>
+
+<h2 id="t1">一、档位是什么</h2>
+<p>档位回答一个问题：平台现在是否愿意把买家交给这个卖家。它看近 90 天的表现、安全事件和资金是否充足，每天判定一次。</p>
+<div class="tw"><table><thead><tr><th>档位</th><th>一句话定义</th><th>买家看到</th><th>卖家得到或失去</th></tr></thead><tbody>
+<tr><td>优选</td><td>近 90 天各项指标都在好的一侧，且无任何安全记录</td><td>排序最靠前，可占默认购买位</td><td>流量最多</td></tr>
+<tr><td>标准</td><td>已过新手期，没有触及任何警戒线</td><td>正常展示，可占默认购买位</td><td>默认状态</td></tr>
+<tr><td>新手</td><td>该品类累计完成不足 10 单，或入驻不满 14 天</td><td>带“新卖家”标识，不占默认购买位</td><td>有保留曝光位，单笔上限 100 美元</td></tr>
+<tr><td>观察</td><td>有一项指标越过警戒线，或有虚假发货、站外交易的指控在调查</td><td>仍展示，排序靠后，不显示等级徽章</td><td>流量下降，等级权益收回到 Bronze</td></tr>
+<tr><td>限制</td><td>越过红线、确认一次欺诈类事件，或资金不足</td><td>不展示</td><td>不可上新，提现转人工审核</td></tr>
+<tr><td>封禁</td><td>确认严重欺诈，或 180 天内第三次行为类限制</td><td>不展示</td><td>资金按规则处置，等级清零</td></tr>
+</tbody></table></div>
+<h3>档位与段位的关系</h3>
+<div class="tw"><table><thead><tr><th></th><th>档位</th><th>段位</th></tr></thead><tbody><tr><td>所属体系</td><td>档位体系</td><td>等级体系（等级 Lv 的分段）</td></tr><tr><td>取值</td><td>优选、标准、新手、观察、限制、封禁</td><td>Bronze、Silver、Gold、Platinum、Diamond、Legend（Lv.0 为无段位）</td></tr><tr><td>依据</td><td>近 90 天的准时率、退款率、差评率、争议、安全事件、资金</td><td>近两年累积的成长分，加准入条件</td></tr><tr><td>计算单位</td><td>卖家 × 品类</td><td>卖家 × 品类</td></tr><tr><td>计算频率</td><td>每日一次，变差当日生效</td><td>每日一次，在档位计算之后；分数下滑降段有 30 天保级期</td></tr><tr><td>决定什么</td><td>是否展示、排序位置、默认购买位、上新、提现方式</td><td>结算速度、保证金比例、单笔上限、准备金比例及各类资格</td></tr><tr><td>相互关系</td><td>档位是段位权益的开关</td><td>段位不参与排序</td></tr></tbody></table></div>
+<h3>品类分组</h3>
+<p>规则中部分数值按品类分组设定，对应关系如下：</p>
+<div class="tw"><table><thead><tr><th>规则中的分组</th><th>对应品类</th></tr></thead><tbody><tr><td>游戏币、道具、礼品卡</td><td>游戏金币、游戏物品、游戏礼品卡</td></tr><tr><td>账号、服务</td><td>游戏账号、游戏代练、游戏陪练</td></tr></tbody></table></div>
+<h3>判定对象与时间</h3>
+<ul><li>判定对象：卖家 × 品类。同一个卖家在不同品类可以是不同档位。个人寄售卖家不评档。</li><li>判定日记为 D。每日 UTC 02:00 计算，02:30 生效。</li></ul>
+
+<h2 id="t2">二、档位怎么判定</h2>
+<p>每天对每个卖家的每个品类做一次，分三步，每一步的产出是下一步的输入。</p>
+<div class="tw"><table><thead><tr><th>步骤</th><th>做什么</th><th>输入</th><th>产出</th></tr></thead><tbody><tr><td>第一步：算指标</td><td>把订单、安全事件、资金等数据算成指标</td><td>订单、安全事件、资金快照、卖家资料</td><td>指标。这一步不产生任何档位</td></tr><tr><td>第二步：条件判定</td><td>拿指标按封禁、限制、观察、新手、优选的顺序逐级检查，命中即停</td><td>第一步的指标；优选条件另需上日档位</td><td>当日判定（六个档位之一）及成立的条件编号</td></tr><tr><td>第三步：变化规则</td><td>当日判定结合上一日档位状态，决定档位是否变化</td><td>当日判定、上一日档位状态</td><td>最终档位，以及更新后的档位状态</td></tr></tbody></table></div>
+<div class="flow" style="background:var(--panel)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 944" role="img" font-family="Inter, Noto Sans SC, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif"><title>档位判定三步流程</title><defs><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#8c918e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="ag2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#00463c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect width="920" height="944" fill="#f6f8f7"/><rect x="24" y="24" width="872" height="170" rx="12" fill="#ffffff" stroke="#d9e2df"/><path d="M24 74 L24 36 Q24 24 36 24 L884 24 Q896 24 896 36 L896 74 Z" fill="#00463c"/><text x="44" y="49" font-size="17" font-weight="700" fill="#ffffff" text-anchor="start" dominant-baseline="central">第一步：算指标</text><text x="179" y="50" font-size="13" font-weight="400" fill="#cfe3dc" text-anchor="start" dominant-baseline="central">只产出指标，不产生任何档位</text><text x="876" y="50" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="end" dominant-baseline="central">产出：指标</text><text x="44" y="113" font-size="12.5" font-weight="600" fill="#55635f" text-anchor="start" dominant-baseline="central">用到的数据</text><rect x="134" y="98" width="51.0" height="30" rx="15" fill="#f1f0ec" stroke="#b9b8b0"/><text x="159.5" y="113" font-size="13" font-weight="500" fill="#14201d" text-anchor="middle" dominant-baseline="central">订单</text><rect x="193.0" y="98" width="78.0" height="30" rx="15" fill="#f1f0ec" stroke="#b9b8b0"/><text x="232.0" y="113" font-size="13" font-weight="500" fill="#14201d" text-anchor="middle" dominant-baseline="central">安全事件</text><rect x="279.0" y="98" width="78.0" height="30" rx="15" fill="#f1f0ec" stroke="#b9b8b0"/><text x="318.0" y="113" font-size="13" font-weight="500" fill="#14201d" text-anchor="middle" dominant-baseline="central">资金快照</text><rect x="365.0" y="98" width="78.0" height="30" rx="15" fill="#f1f0ec" stroke="#b9b8b0"/><text x="404.0" y="113" font-size="13" font-weight="500" fill="#14201d" text-anchor="middle" dominant-baseline="central">卖家资料</text><text x="44" y="157" font-size="12.5" font-weight="600" fill="#55635f" text-anchor="start" dominant-baseline="central">算出的指标</text><rect x="134" y="142" width="78.0" height="30" rx="15" fill="#e3f3ea" stroke="#8cc7a5"/><text x="173.0" y="157" font-size="13" font-weight="500" fill="#195c3c" text-anchor="middle" dominant-baseline="central">订单表现</text><rect x="220.0" y="142" width="78.0" height="30" rx="15" fill="#e3f3ea" stroke="#8cc7a5"/><text x="259.0" y="157" font-size="13" font-weight="500" fill="#195c3c" text-anchor="middle" dominant-baseline="central">账号夺回</text><rect x="306.0" y="142" width="78.0" height="30" rx="15" fill="#e3f3ea" stroke="#8cc7a5"/><text x="345.0" y="157" font-size="13" font-weight="500" fill="#195c3c" text-anchor="middle" dominant-baseline="central">安全事件</text><rect x="392.0" y="142" width="51.0" height="30" rx="15" fill="#e3f3ea" stroke="#8cc7a5"/><text x="417.5" y="157" font-size="13" font-weight="500" fill="#195c3c" text-anchor="middle" dominant-baseline="central">资金</text><rect x="451.0" y="142" width="51.0" height="30" rx="15" fill="#e3f3ea" stroke="#8cc7a5"/><text x="476.5" y="157" font-size="13" font-weight="500" fill="#195c3c" text-anchor="middle" dominant-baseline="central">资历</text><path d="M460.0 198 L460.0 224" stroke="#00463c" stroke-width="2.2" fill="none" marker-end="url(#ag2)"/><text x="476.0" y="211" font-size="13" font-weight="600" fill="#00463c" text-anchor="start" dominant-baseline="central">指标</text><rect x="24" y="232" width="872" height="482" rx="12" fill="#ffffff" stroke="#d9e2df"/><path d="M24 282 L24 244 Q24 232 36 232 L884 232 Q896 232 896 244 L896 282 Z" fill="#00463c"/><text x="44" y="257" font-size="17" font-weight="700" fill="#ffffff" text-anchor="start" dominant-baseline="central">第二步：条件判定</text><text x="196" y="258" font-size="13" font-weight="400" fill="#cfe3dc" text-anchor="start" dominant-baseline="central">拿指标从严到宽逐级检查，命中即停</text><text x="876" y="258" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="end" dominant-baseline="central">产出：当日判定</text><text x="44" y="302" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="start" dominant-baseline="central">前三级是“任一条件成立即命中”，优选是“全部条件成立才命中”；都不命中为标准。</text><rect x="134" y="326" width="330" height="44" rx="8" fill="#f1f0ec" stroke="#b9b8b0"/><text x="299.0" y="348" font-size="14" font-weight="400" fill="#14201d" text-anchor="middle" dominant-baseline="central">命中任一封禁条件？</text><path d="M464 348 L564 348" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar2)"/><text x="515.0" y="338" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="middle" dominant-baseline="central">是</text><rect x="566" y="328" width="220" height="40" rx="8" fill="#ffe3dd" stroke="#e9a596"/><text x="676.0" y="348" font-size="14" font-weight="700" fill="#8c2a1a" text-anchor="middle" dominant-baseline="central">当日判定：封禁</text><path d="M299.0 370 L299.0 389" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar2)"/><text x="313.0" y="381.0" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="start" dominant-baseline="central">否</text><rect x="134" y="392" width="330" height="44" rx="8" fill="#f1f0ec" stroke="#b9b8b0"/><text x="299.0" y="414" font-size="14" font-weight="400" fill="#14201d" text-anchor="middle" dominant-baseline="central">命中任一限制条件？</text><path d="M464 414 L564 414" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar2)"/><text x="515.0" y="404" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="middle" dominant-baseline="central">是</text><rect x="566" y="394" width="220" height="40" rx="8" fill="#ffe3dd" stroke="#e9a596"/><text x="676.0" y="414" font-size="14" font-weight="700" fill="#8c2a1a" text-anchor="middle" dominant-baseline="central">当日判定：限制</text><path d="M299.0 436 L299.0 455" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar2)"/><text x="313.0" y="447.0" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="start" dominant-baseline="central">否</text><rect x="134" y="458" width="330" height="44" rx="8" fill="#f1f0ec" stroke="#b9b8b0"/><text x="299.0" y="480" font-size="14" font-weight="400" fill="#14201d" text-anchor="middle" dominant-baseline="central">命中任一观察条件？</text><path d="M464 480 L564 480" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar2)"/><text x="515.0" y="470" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="middle" dominant-baseline="central">是</text><rect x="566" y="460" width="220" height="40" rx="8" fill="#ffe3dd" stroke="#e9a596"/><text x="676.0" y="480" font-size="14" font-weight="700" fill="#8c2a1a" text-anchor="middle" dominant-baseline="central">当日判定：观察</text><path d="M299.0 502 L299.0 521" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar2)"/><text x="313.0" y="513.0" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="start" dominant-baseline="central">否</text><rect x="134" y="524" width="330" height="44" rx="8" fill="#f1f0ec" stroke="#b9b8b0"/><text x="299.0" y="546" font-size="14" font-weight="400" fill="#14201d" text-anchor="middle" dominant-baseline="central">仍在新手期？</text><path d="M464 546 L564 546" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar2)"/><text x="515.0" y="536" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="middle" dominant-baseline="central">是</text><rect x="566" y="526" width="220" height="40" rx="8" fill="#e3f3ea" stroke="#8cc7a5"/><text x="676.0" y="546" font-size="14" font-weight="700" fill="#195c3c" text-anchor="middle" dominant-baseline="central">当日判定：新手</text><path d="M299.0 568 L299.0 587" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar2)"/><text x="313.0" y="579.0" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="start" dominant-baseline="central">否</text><rect x="134" y="590" width="330" height="44" rx="8" fill="#f1f0ec" stroke="#b9b8b0"/><text x="299.0" y="612" font-size="14" font-weight="400" fill="#14201d" text-anchor="middle" dominant-baseline="central">满足优选全部条件？</text><path d="M464 612 L564 612" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar2)"/><text x="515.0" y="602" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="middle" dominant-baseline="central">是</text><rect x="566" y="592" width="220" height="40" rx="8" fill="#e3f3ea" stroke="#8cc7a5"/><text x="676.0" y="612" font-size="14" font-weight="700" fill="#195c3c" text-anchor="middle" dominant-baseline="central">当日判定：优选</text><path d="M299.0 634 L299.0 676 L564 676" stroke="#8c918e" stroke-width="1.3" fill="none" marker-end="url(#ar2)"/><text x="313.0" y="655.0" font-size="12.5" font-weight="400" fill="#55635f" text-anchor="start" dominant-baseline="central">否</text><rect x="566" y="656" width="220" height="40" rx="8" fill="#e3f3ea" stroke="#8cc7a5"/><text x="676.0" y="676" font-size="14" font-weight="700" fill="#195c3c" text-anchor="middle" dominant-baseline="central">当日判定：标准</text><path d="M460.0 718 L460.0 744" stroke="#00463c" stroke-width="2.2" fill="none" marker-end="url(#ag2)"/><text x="476.0" y="731" font-size="13" font-weight="600" fill="#00463c" text-anchor="start" dominant-baseline="central">当日判定 + 上一日档位状态</text><rect x="24" y="752" width="872" height="168" rx="12" fill="#ffffff" stroke="#d9e2df"/><path d="M24 802 L24 764 Q24 752 36 752 L884 752 Q896 752 896 764 L896 802 Z" fill="#00463c"/><text x="44" y="777" font-size="17" font-weight="700" fill="#ffffff" text-anchor="start" dominant-baseline="central">第三步：变化规则</text><text x="196" y="778" font-size="13" font-weight="400" fill="#cfe3dc" text-anchor="start" dominant-baseline="central">当日判定还不是最终档位</text><text x="876" y="778" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="end" dominant-baseline="central">产出：最终档位</text><text x="44" y="839" font-size="13.5" font-weight="400" fill="#14201d" text-anchor="start" dominant-baseline="central">变差：当日生效。</text><text x="44" y="865" font-size="13.5" font-weight="400" fill="#14201d" text-anchor="start" dominant-baseline="central">变好：需要时间。进入优选、从观察恢复，都要连续 7 天达标；行为类限制要等固定期满；资金类限制补足后恢复。</text><text x="44" y="891" font-size="13.5" font-weight="400" fill="#14201d" text-anchor="start" dominant-baseline="central">封禁：不自动解除，只能通过申诉撤销。</text></svg></div><p class="note" style="text-align:center">图 1　档位判定三步流程</p>
+
+<h3 id="t21">第一步：算指标</h3>
+<p>这一步只回答“这个卖家的各项数字是多少”，不判断好坏。指标分五类：订单表现、账号夺回、安全事件、资金、资历。</p>
+<h4>1.1 指标总表</h4>
+<div class="tw"><table class="ind"><thead><tr><th>指标</th><th>维度</th><th>相关字段定义</th><th>计算方法</th><th>统计周期</th><th>小样本修正</th></tr></thead><tbody>
+<tr class="grp"><td colspan="6">订单表现</td></tr>
+<tr><td>N（窗口订单数）</td><td>卖家 × 品类</td><td><b>已结案</b>：receipt_time 非空，或 order_after_sales_status 为“已打款成功”“卖家同意退款”“租户同意退款”之一。售后进行中的订单未结案。<br><b>确认刷单</b>：经人工确认为刷单的订单</td><td>付款时间在统计周期内、已结案、且非确认刷单的订单数</td><td>近 90 天，按付款时间</td><td>否</td></tr>
+<tr><td>准时率</td><td>卖家 × 品类</td><td><b>不准时订单</b>：N 中 is_on_time_deliver ≠ 1 的订单；未递送且超时并退款的订单也记为不准时</td><td>1 −（不准时订单数 + 20 × 品类平均不准时率）÷（N + 20）</td><td>近 90 天，按付款时间</td><td>是</td></tr>
+<tr><td>卖家责任退款率</td><td>卖家 × 品类</td><td><b>卖家责任退款订单</b>：N 中售后状态为最终退款（上述三个值），且退款责任类型为晚发货、卖家原因、验号失败、超时未处理、争议败诉之一的订单</td><td>（卖家责任退款订单数 + 20 × 品类平均卖家责任退款率）÷（N + 20）</td><td>近 90 天，按付款时间</td><td>是</td></tr>
+<tr><td>差评率</td><td>卖家 × 品类</td><td><b>人工差评订单</b>：N 中 is_auto_review = 否 且 review_level_type = 差评的订单</td><td>（人工差评订单数 + 20 × 品类平均差评率）÷（N + 20）</td><td>近 90 天，按付款时间</td><td>是</td></tr>
+<tr><td>争议败诉数</td><td>卖家 × 品类</td><td><b>争议败诉</b>：退款责任类型 = 争议败诉，即平台裁定卖家责任并退款</td><td>N 中争议败诉的订单数</td><td>近 90 天，按付款时间</td><td>否</td></tr>
+<tr><td>退款超时未处理数</td><td>卖家 × 品类</td><td><b>超时未处理</b>：退款责任类型 = 超时未处理，即卖家 48 小时未处理退款申请导致系统自动退款</td><td>N 中超时未处理的订单数</td><td>近 90 天，按付款时间</td><td>否</td></tr>
+<tr><td>刷单确认单数</td><td>卖家 × 品类</td><td>确认刷单：同上</td><td>付款时间在统计周期内、已结案、确认刷单的订单数</td><td>近 90 天，按付款时间</td><td>否</td></tr>
+<tr><td>刷单占比</td><td>卖家 × 品类</td><td><b>N_含刷单</b>：付款时间在统计周期内、已结案的全部订单数，含确认刷单的订单</td><td>刷单确认单数 ÷ N_含刷单</td><td>近 90 天，按付款时间</td><td>否</td></tr>
+<tr class="grp"><td colspan="6">账号夺回</td></tr>
+<tr><td>上游夺回率</td><td>卖家，仅游戏账号品类</td><td><b>a</b>：结论为“上游夺回，已赔付”的夺回投诉数，按确认日期统计。<br><b>m</b>：游戏账号成交数</td><td>（a + 20 × 2%）÷（m + 20）。m ≥ 10 时才参与判定</td><td>近 365 天</td><td>是，品类平均固定取 2%</td></tr>
+<tr class="grp"><td colspan="6">安全事件</td></tr>
+<tr><td>当日新确认的事件</td><td>卖家</td><td><b>安全事件</b>：类型为夺回投诉、虚假发货、站外交易、刷单；状态为调查中、确认、驳回；夺回投诉确认时另填结论（本人夺回；上游夺回，已赔付；上游夺回，未赔付）。<br><b>确认日期</b>：人工给出确认结论的日期</td><td>确认日期等于判定日 D 的事件，及其类型和结论</td><td>判定当日</td><td>否</td></tr>
+<tr><td>欺诈类事件确认次数</td><td>卖家</td><td><b>欺诈类事件</b>：状态为确认的虚假发货；站外交易；结论为本人夺回的夺回投诉；结论为上游夺回未赔付的夺回投诉</td><td>确认日期在统计周期内的欺诈类事件数。虚假发货与站外交易的次数合计，用于判断是第 1 次还是第 2 次</td><td>近 365 天，按确认日期</td><td>否</td></tr>
+<tr><td>调查中的虚假发货、站外交易数</td><td>卖家</td><td><b>立案日期</b>：事件建立的日期</td><td>类型为虚假发货或站外交易、状态为调查中、且立案后不超过 10 个工作日的事件数</td><td>不限（全部记录）</td><td>否</td></tr>
+<tr><td>调查中的夺回投诉数</td><td>卖家，仅游戏账号品类</td><td>同上</td><td>类型为夺回投诉、状态为调查中、且立案后不超过 10 个工作日的事件数</td><td>不限（全部记录）</td><td>否</td></tr>
+<tr class="grp"><td colspan="6">资金</td></tr>
+<tr><td>保证金是否低于下限</td><td>卖家</td><td><b>保证金下限</b>：按资金规则计算，经营多个品类时取最高的一项</td><td>保证金 &lt; 保证金下限</td><td>取统计当下的值</td><td>否</td></tr>
+<tr><td>余额</td><td>卖家</td><td>卖家余额钱包的金额，可以为负</td><td>直接取值</td><td>取统计当下的值</td><td>否</td></tr>
+<tr><td>连续负余额天数</td><td>卖家</td><td>—</td><td>从最近一次余额变为负数起，连续为负的天数；余额转正即归零</td><td>取统计当下的值</td><td>否</td></tr>
+<tr class="grp"><td colspan="6">资历</td></tr>
+<tr><td>累计完成单数</td><td>卖家 × 品类</td><td><b>完成</b>：receipt_time 非空，且未最终退款</td><td>该品类已完成的订单数</td><td>不限（全部记录）</td><td>否</td></tr>
+<tr><td>入驻天数</td><td>卖家</td><td><b>入驻日期</b>：卖家完成入驻的日期</td><td>D − 入驻日期</td><td>不限（全部记录）</td><td>否</td></tr>
+<tr><td>近 180 天行为类限制次数</td><td>卖家 × 品类</td><td><b>行为类限制记录</b>：第三步每次让卖家进入行为类限制时记下的进入日期</td><td>进入日期在统计周期内的记录数</td><td>近 180 天，按进入日期</td><td>否</td></tr>
+</tbody></table></div>
+<h4>1.2 口径说明</h4>
+<ul>
+<li><b>小样本修正。</b>三项比率不直接用原始值，而是把卖家自己的数据与“相当于 20 单的品类平均水平”合并计算。作用：2 单里 1 单退款的卖家不会被当成 50% 处理；单量越大，自己的数据权重越高。</li>
+<li><b>品类平均问题率。</b>本品类全体卖家的问题订单数之和 ÷ 本品类全体卖家的 N 之和，不准时、卖家责任退款、差评三项分别计算。</li>
+<li><b>重置日对统计周期的影响。</b>卖家有重置日（最近一次行为类限制期满的日期）时，订单表现类指标的统计起点取“D − 90 天”与“重置日”中较晚的一个。重置日不改变安全事件的统计周期。</li>
+<li><b>退款责任类型。</b>取值为晚发货、卖家原因、验号失败、超时未处理、争议败诉。一单命中多项时只取一项，优先级：争议败诉 &gt; 超时未处理 &gt; 晚发货 &gt; 验号失败 &gt; 卖家原因。</li>
+<li><b>“租户”</b>指 iGV 平台方。</li>
+</ul>
+<h4>1.3 用到的数据</h4>
+<div class="tw"><table><thead><tr><th>数据</th><th>字段</th></tr></thead><tbody><tr><td>订单</td><td>卖家、品类、付款时间、receipt_time、is_on_time_deliver、order_after_sales_status、退款责任类型、is_auto_review、review_level_type、是否确认刷单</td></tr><tr><td>安全事件</td><td>卖家、订单、类型、状态、结论、立案日期、确认日期</td></tr><tr><td>资金快照（卖家级）</td><td>保证金、保证金下限、余额、连续负余额天数</td></tr><tr><td>卖家资料</td><td>入驻日期、卖家类型</td></tr></tbody></table></div>
+<h4>1.4 安全事件的调查与认定</h4>
+<p>安全事件的状态和结论由人工调查给出，是安全事件类指标的数据来源。</p>
+<ul><li>夺回投诉立案须附至少一项证据：厂商的密码或邮箱变更通知；无法登录的录屏；账号现绑定信息截图。立案当日状态为调查中，冻结涉事订单金额的 2 倍。</li><li>通知卖家，卖家有 72 小时恢复买家访问或提交反证。</li><li>一手托管账号：以托管邮箱收到的厂商邮件记录为准。其他账号：以下三项满足两项即确认：买家证据显示绑定信息已被改回；交割快照与现状不一致；卖家 72 小时内未恢复也未提交反证。</li><li>夺回投诉确认时填写结论：本人夺回；上游夺回，已赔付（卖家通知后 72 小时内全额退款或提供买家接受的替换）；上游夺回，未赔付。</li><li>证据不足：驳回，冻结当日释放，不留记录。全程 10 个工作日内结案。</li><li>买家 180 天内有 2 次被驳回的夺回投诉，其后续投诉须先人工预审。</li></ul>
+
+<h3 id="t22">第二步：条件判定</h3>
+<p>拿第一步的指标，按封禁、限制、观察、新手、优选的顺序逐级检查。封禁、限制、观察是任一条件成立即命中；优选须全部条件成立；都不命中为标准。命中即停，得出当日判定。每一级先列用到的指标，再列条件。</p>
+<h4>2.1 封禁条件（任一成立）</h4>
+<p class="use"><b>用到的指标：</b>当日新确认的事件、欺诈类事件确认次数、刷单确认单数、刷单占比。</p>
+<div class="tw"><table><thead><tr><th>编号</th><th>条件</th><th>判定式</th></tr></thead><tbody><tr><td>F1</td><td>本人夺回</td><td>当日新确认的事件中，有结论为本人夺回的夺回投诉</td></tr><tr><td>F2</td><td>上游夺回未赔付</td><td>当日新确认的事件中，有结论为上游夺回未赔付的夺回投诉</td></tr><tr><td>F3</td><td>虚假发货或站外交易第 2 次</td><td>当日新确认的事件中有虚假发货或站外交易，且近 365 天虚假发货与站外交易确认次数合计 ≥ 2</td></tr><tr><td>F4</td><td>刷单</td><td>刷单确认单数 ≥ 5 且 刷单占比 &gt; 30%</td></tr></tbody></table></div>
+<p>“180 天内第 3 次行为类限制即封禁”在第三步处理。</p>
+<h4>2.2 限制条件（任一成立）</h4>
+<p class="use"><b>用到的指标：</b>保证金是否低于下限、余额、连续负余额天数；N、准时率、卖家责任退款率、争议败诉数、退款超时未处理数；当日新确认的事件、欺诈类事件确认次数。</p>
+<div class="tw"><table><thead><tr><th>编号</th><th>类型</th><th>判定式</th></tr></thead><tbody><tr><td>R1</td><td>资金类</td><td>保证金低于下限</td></tr><tr><td>R2</td><td>资金类</td><td>余额 &lt; −50 美元</td></tr><tr><td>R3</td><td>资金类</td><td>连续负余额天数 &gt; 14</td></tr><tr><td>R4</td><td>行为类</td><td>N ≥ 10 且 准时率 &lt; 80%</td></tr><tr><td>R5</td><td>行为类</td><td>N ≥ 10 且 卖家责任退款率 &gt; 12%</td></tr><tr><td>R6</td><td>行为类</td><td>争议败诉数 ≥ 3</td></tr><tr><td>R7</td><td>行为类</td><td>退款超时未处理数 ≥ 3</td></tr><tr><td>R8</td><td>行为类</td><td>当日新确认的事件中有虚假发货或站外交易，且近 365 天虚假发货与站外交易确认次数合计 = 1</td></tr></tbody></table></div>
+<p>同时命中资金类和行为类时，记为行为类。</p>
+<h4>2.3 观察条件（任一成立）</h4>
+<p class="use"><b>用到的指标：</b>N、准时率、卖家责任退款率、差评率、争议败诉数、上游夺回率、调查中的虚假发货与站外交易数、调查中的夺回投诉数。</p>
+<div class="tw"><table><thead><tr><th>编号</th><th>判定式</th></tr></thead><tbody><tr><td>W1</td><td>N ≥ 5 且 准时率 &lt; 90%</td></tr><tr><td>W2</td><td>N ≥ 5 且 卖家责任退款率 &gt; 6%</td></tr><tr><td>W3</td><td>N ≥ 5 且 差评率 &gt; 5%</td></tr><tr><td>W4</td><td>争议败诉数 = 2</td></tr><tr><td>W5</td><td>仅游戏账号：m ≥ 10 且 上游夺回率 &gt; 4%</td></tr><tr><td>W6</td><td>调查中的虚假发货、站外交易数 ≥ 1</td></tr><tr><td>W7</td><td>调查中的夺回投诉数 ≥ 3</td></tr></tbody></table></div>
+<p>仅游戏账号：m ≥ 10 且上游夺回率 &gt; 8% 时，档位仍为观察，另加“多手账号停售”标记：可溯源多手和无溯源多手账号全部隐藏并停止上新，一手托管账号照常销售。</p>
+<h4>2.4 新手条件</h4>
+<p class="use"><b>用到的指标：</b>累计完成单数、入驻天数。</p>
+<div class="tw"><table><thead><tr><th>编号</th><th>判定式</th></tr></thead><tbody><tr><td>N1</td><td>累计完成单数 &lt; 10 或 入驻天数 &lt; 14</td></tr></tbody></table></div>
+<h4>2.5 优选条件（全部成立）</h4>
+<p class="use"><b>用到的指标：</b>N、准时率、卖家责任退款率、差评率、争议败诉数、上游夺回率、入驻天数、欺诈类事件确认次数、近 180 天行为类限制次数、保证金是否低于下限。</p>
+<p>优选是第二步里唯一要读上一日档位的条件：上日档位为优选的，P1 至 P4 按保持线；否则按进入线。这里得出的“当日判定为优选”还不是最终优选，第三步要求连续 7 天。</p>
+<div class="tw"><table><thead><tr><th>编号</th><th>进入线</th><th>保持线</th></tr></thead><tbody><tr><td>P1</td><td>N ≥ 30（游戏金币、物品、礼品卡）；N ≥ 10（游戏账号、代练、陪练）</td><td>N ≥ 15；N ≥ 5</td></tr><tr><td>P2</td><td>准时率 ≥ 95%</td><td>准时率 ≥ 94%</td></tr><tr><td>P3</td><td>卖家责任退款率 ≤ 3%</td><td>卖家责任退款率 ≤ 4%</td></tr><tr><td>P4</td><td>差评率 ≤ 2%</td><td>差评率 ≤ 3%</td></tr><tr><td>P5</td><td>争议败诉数 ≤ 1</td><td>同左</td></tr><tr><td>P6</td><td>仅游戏账号：m &lt; 10，或 上游夺回率 ≤ 2%</td><td>同左</td></tr><tr><td>P7</td><td>入驻天数 ≥ 30</td><td>同左</td></tr><tr><td>P8</td><td>欺诈类事件确认次数 = 0</td><td>同左</td></tr><tr><td>P9</td><td>近 180 天行为类限制次数 = 0</td><td>同左</td></tr><tr><td>P10</td><td>保证金不低于下限</td><td>同左</td></tr></tbody></table></div>
+<h4>2.6 标准</h4>
+<p>以上各级都不命中，当日判定为标准。</p>
+<h4>2.7 判定顺序</h4>
+<div class="f">若 F1–F4 任一成立 → 当日判定 = 封禁</div>
+<div class="f">否则若 R1–R8 任一成立 → 当日判定 = 限制（行为类优先于资金类）</div>
+<div class="f">否则若 W1–W7 任一成立 → 当日判定 = 观察</div>
+<div class="f">否则若 N1 成立 → 当日判定 = 新手</div>
+<div class="f">否则若 P1–P10 全部成立 → 当日判定 = 优选</div>
+<div class="f">否则 → 当日判定 = 标准</div>
+<p>同时成立的全部条件编号均记录并通知卖家。</p>
+<h4>2.8 作用范围</h4>
+<ul><li>F1–F4、R1–R3、R8、W6：对卖家全部品类生效。</li><li>R4–R7、W1–W5、W7、N1、P1–P6：只对计算所在品类生效。</li></ul>
+
+<h3 id="t23">第三步：变化规则</h3>
+<p>当日判定还不是最终档位。最终档位由当日判定和上一日档位状态共同决定。原则：变差当日生效；变好须满足恢复条件。</p>
+<h4>3.1 上一日档位状态</h4>
+<div class="tw"><table><thead><tr><th>状态</th><th>含义</th><th>更新</th></tr></thead><tbody><tr><td>上日档位</td><td>前一日的最终档位</td><td>每日写入</td></tr><tr><td>限制类型</td><td>行为类或资金类</td><td>进入限制时写入</td></tr><tr><td>限制期满日</td><td>行为类限制结束的日期</td><td>进入行为类限制时写入</td></tr><tr><td>行为类限制记录</td><td>每次进入行为类限制的日期</td><td>进入行为类限制时追加</td></tr><tr><td>重置日</td><td>最近一次行为类限制期满的日期</td><td>行为类限制期满时写入</td></tr><tr><td>优选连续天数</td><td>当日判定连续为优选的天数</td><td>当日判定为优选 +1，否则清零</td></tr><tr><td>观察恢复连续天数</td><td>当日判定连续高于观察的天数</td><td>当日判定高于观察 +1，否则清零</td></tr></tbody></table></div>
+<p>档位高低：封禁 &lt; 限制 &lt; 观察 &lt; 新手、标准 &lt; 优选。“高于观察”指当日判定为新手、标准或优选。</p>
+<h4>3.2 按上日档位处理</h4>
+<div class="tw"><table><thead><tr><th>上日档位</th><th>当日判定</th><th>最终档位</th></tr></thead><tbody><tr><td>封禁</td><td>任意</td><td>封禁。只能通过申诉撤销</td></tr><tr><td>限制（行为类），未到期满日</td><td>任意</td><td>限制（行为类）。期间确认的新虚假发货或站外交易计入确认次数，满足 F3 即封禁</td></tr><tr><td>限制（行为类），到期满日</td><td>任意</td><td>资金类条件任一成立 → 限制（资金类）；否则 → 观察，重置日 = D，观察恢复连续天数清零</td></tr><tr><td>限制（资金类）</td><td>限制以外</td><td>当日判定</td></tr><tr><td>任意</td><td>封禁</td><td>封禁</td></tr><tr><td>任意（非封禁、非行为类限制）</td><td>限制（行为类）</td><td>追加行为类限制记录；近 180 天行为类限制次数 ≥ 3 → 封禁；= 1 → 限制，期满日 = D + 14 天；= 2 → 限制，期满日 = D + 30 天</td></tr><tr><td>任意（非封禁、非限制）</td><td>限制（资金类）</td><td>限制（资金类）</td></tr><tr><td>新手、标准、优选</td><td>观察</td><td>观察</td></tr><tr><td>观察</td><td>观察</td><td>观察</td></tr><tr><td>观察</td><td>新手、标准、优选</td><td>观察恢复连续天数 ≥ 7，且（无重置日或 D − 重置日 ≥ 14）→ 当日判定为新手时为新手，否则为标准；不满足 → 观察</td></tr><tr><td>新手</td><td>新手</td><td>新手</td></tr><tr><td>新手</td><td>标准</td><td>标准</td></tr><tr><td>新手</td><td>优选</td><td>标准</td></tr><tr><td>标准</td><td>标准</td><td>标准</td></tr><tr><td>标准</td><td>优选</td><td>优选连续天数 ≥ 7 → 优选；否则 → 标准</td></tr><tr><td>优选</td><td>优选（按保持线）</td><td>优选</td></tr><tr><td>优选</td><td>标准</td><td>标准</td></tr></tbody></table></div>
+<h4>3.3 重置日的作用</h4>
+<ul><li>重置日之后，订单表现类指标的统计起点取 max(D − 90 天, 重置日)，之前的订单不再用于判档。</li><li>重置日之前确认的事件不再触发限制。但它仍计入近 365 天的确认次数：此后再确认一次虚假发货或站外交易，即为 365 天内第 2 次，封禁。</li><li>不受重置日影响：排序用的服务分仍按完整近 90 天计算（见<a href="#sort">排序规则</a>）；等级的扣分保留；行为类限制记录保留 180 天，期间 P9 不成立。</li></ul>
+<h4>3.4 特殊情形</h4>
+<div class="tw"><table><thead><tr><th>情形</th><th>处理</th></tr></thead><tbody><tr><td>近 90 天没有订单的老卖家</td><td>N = 0，修正后比率等于品类平均，不触发 W1–W3；P1 不成立。当日判定为标准</td></tr><tr><td>新开一个品类的老卖家</td><td>该品类从新手开始；卖家级条件（F1–F4、R1–R3、R8、W6）同样作用于新品类</td></tr><tr><td>申诉成功</td><td>相关订单或事件从计算中剔除，下一次判定自动更正；由该处罚引起的行为类限制记录删除一条</td></tr><tr><td>发现数据错误</td><td>订单标记为“不计入”，下一次判定自动更正</td></tr><tr><td>规则上线时的存量卖家</td><td>首次判定直接采用当日判定，不要求连续天数；累计完成单数 ≥ 10 的不进新手</td></tr><tr><td>调查超过 10 个工作日未结案</td><td>该事件不再计入“调查中”，冻结资金释放；调查可继续</td></tr><tr><td>新手期出现卖家责任退款</td><td>新手保留曝光位暂停，2 个工作日内人工复核后恢复或维持</td></tr></tbody></table></div>
+<div class="calc" id="calc">
+<h3 style="margin-top:0;border:0">档位计算器</h3>
+<p>按第一步至第三步计算一个卖家在一个品类当天的档位。填写近 90 天窗口内的数据，或先选一个示例。</p>
+<div class="presets" id="presets"></div>
+<div class="cg">
+<div>
+<fieldset><legend>卖家与品类</legend><div class="fg">
+<label>品类组<select id="c-grp"><option value="coin">游戏金币、物品、礼品卡</option><option value="acct">游戏账号</option><option value="svc">游戏代练、陪练</option></select></label>
+<label>入驻天数<input id="c-days" type="number" min="0" value="300" inputmode="numeric"></label>
+<label>该品类累计完成单数<input id="c-cum" type="number" min="0" value="600" inputmode="numeric"></label>
+</div></fieldset>
+<fieldset><legend>第一步 · 订单（近 90 天窗口）</legend><div class="fg">
+<label>N 窗口订单数<input id="c-N" type="number" min="0" value="90" inputmode="numeric"></label>
+<label>不准时订单数<input id="c-late" type="number" min="0" value="14" inputmode="numeric"></label>
+<label>卖家责任退款单数<input id="c-ref" type="number" min="0" value="7" inputmode="numeric"></label>
+<label>人工差评单数<input id="c-bad" type="number" min="0" value="3" inputmode="numeric"></label>
+<label>争议败诉数<input id="c-dl" type="number" min="0" value="1" inputmode="numeric"></label>
+<label>退款超时未处理数<input id="c-to" type="number" min="0" value="0" inputmode="numeric"></label>
+<label>品类平均不准时率 %<input id="c-avgLate" type="number" min="0" step="0.1" value="5" inputmode="decimal"></label>
+<label>品类平均退款率 %<input id="c-avgRef" type="number" min="0" step="0.1" value="3" inputmode="decimal"></label>
+<label>品类平均差评率 %<input id="c-avgBad" type="number" min="0" step="0.1" value="2" inputmode="decimal"></label>
+</div></fieldset>
+<fieldset><legend>第一步 · 安全事件</legend><div class="fg">
+<label>今天新确认的事件<select id="c-ev"><option value="none">无</option><option value="fake">虚假发货</option><option value="off">站外交易</option><option value="self">夺回：本人夺回</option><option value="upunpaid">夺回：上游未赔付</option><option value="uppaid">夺回：上游已赔付</option></select></label>
+<label>此前 365 天已确认虚假发货＋站外交易次数<input id="c-fsPrior" type="number" min="0" value="0" inputmode="numeric"></label>
+<label>此前 365 天其他欺诈类事件数<input id="c-fraud" type="number" min="0" value="0" inputmode="numeric"></label>
+<label>调查中的虚假发货、站外交易数<input id="c-invFS" type="number" min="0" value="0" inputmode="numeric"></label>
+<label>调查中的夺回投诉数<input id="c-invRe" type="number" min="0" value="0" inputmode="numeric"></label>
+<label>刷单确认单数<input id="c-brush" type="number" min="0" value="0" inputmode="numeric"></label>
+<label>上游夺回已赔付次数 a（近 365 天）<input id="c-ua" type="number" min="0" value="0" inputmode="numeric"></label>
+<label>账号成交数 m（近 365 天）<input id="c-um" type="number" min="0" value="0" inputmode="numeric"></label>
+</div></fieldset>
+<fieldset><legend>第一步 · 资金（卖家级）</legend><div class="fg">
+<label>保证金低于下限<select id="c-dep"><option value="0">否</option><option value="1">是</option></select></label>
+<label>余额（美元）<input id="c-bal" type="number" value="30" inputmode="decimal"></label>
+<label>连续负余额天数<input id="c-neg" type="number" min="0" value="0" inputmode="numeric"></label>
+</div></fieldset>
+<fieldset><legend>第三步 · 上一日档位状态</legend><div class="fg">
+<label>上日档位<select id="c-prev"><option>优选</option><option selected>标准</option><option>新手</option><option>观察</option><option>限制（行为类）</option><option>限制（资金类）</option><option>封禁</option></select></label>
+<label>行为类限制剩余天数（0 = 今天期满）<input id="c-remain" type="number" min="0" value="0" inputmode="numeric"></label>
+<label>优选连续天数（截至昨天）<input id="c-pref" type="number" min="0" value="0" inputmode="numeric"></label>
+<label>观察恢复连续天数（截至昨天）<input id="c-obs" type="number" min="0" value="0" inputmode="numeric"></label>
+<label>距重置日天数（无则留空）<input id="c-reset" type="number" min="0" value="" inputmode="numeric"></label>
+<label>近 180 天行为类限制次数（不含今天）<input id="c-lim" type="number" min="0" value="0" inputmode="numeric"></label>
+</div></fieldset>
+</div>
+<div class="res">
+<div class="tiers">
+<div class="tier"><div class="k">第二步 · 当日判定</div><div class="v" id="o-j">-</div></div>
+<div class="tier"><div class="k">第三步 · 最终档位</div><div class="v" id="o-f">-</div></div>
+</div>
+<div class="box"><b>变化规则</b><span id="o-why"></span><div class="note" id="o-flag"></div></div>
+<div class="box"><b>成立的条件</b><div class="chips" id="o-hit"></div></div>
+<div class="box"><b>优选条件 <span class="note" id="o-pl" style="display:inline"></span></b><div class="chips" id="o-p"></div></div>
+<div class="box"><b>第一步 · 指标</b><table class="mt"><tbody id="o-m"></tbody></table></div>
+</div>
+</div>
+</div>
+
+<h2 id="t3">三、各档位的后果</h2>
+<p>最终档位每日 UTC 02:30 生效，按下表决定卖家的展示、排序、权益和提现。本表是总览，排序细则见<a href="#sort">排序规则</a>，权益见<a href="#level">段位规则</a>，提现限额见<a href="#fund">资金规则</a>。</p>
+<div class="tw"><table><thead><tr><th>项目</th><th>优选</th><th>标准</th><th>新手</th><th>观察</th><th>限制</th><th>封禁</th></tr></thead><tbody><tr><td>商品展示</td><td>是</td><td>是</td><td>是</td><td>是</td><td>隐藏</td><td>下架</td></tr><tr><td>上新</td><td>可</td><td>可</td><td>可</td><td>可</td><td>不可</td><td>不可</td></tr><tr><td>默认购买位</td><td>可</td><td>可</td><td>不可</td><td>不可</td><td>—</td><td>—</td></tr><tr><td>游戏金币、物品、礼品卡：档位系数</td><td>1.00</td><td>0.90</td><td>0.80<br>未满 3 单 0.60</td><td>0.70</td><td>—</td><td>—</td></tr><tr><td>游戏账号、代练、陪练：排序分组</td><td>第 1 组</td><td>第 2 组</td><td>第 3 组</td><td>第 4 组</td><td>—</td><td>—</td></tr><tr><td>新手保留曝光位</td><td>—</td><td>—</td><td>有</td><td>—</td><td>—</td><td>—</td></tr><tr><td>等级徽章</td><td>显示</td><td>显示</td><td>显示“新卖家”</td><td>不显示</td><td>—</td><td>—</td></tr><tr><td>等级权益</td><td>按本段位</td><td>按本段位</td><td>按 Bronze</td><td>按 Bronze</td><td>无</td><td>无</td></tr><tr><td>提现</td><td>正常</td><td>正常</td><td>匿名通道限额</td><td>匿名通道限额</td><td>人工审核</td><td>冻结</td></tr></tbody></table></div>
+<ul><li>档位系数是乘在排序分上的折扣，只用于游戏金币、物品、礼品卡。</li><li>游戏账号、代练、陪练没有排序分，档位作为排序键把挂牌分组，组与组之间严格分先后；游戏账号在档位之前还要先按来源等级分组。</li></ul>
+
+<h2 id="t4">四、人工介入点</h2>
+<p>档位由系统判定，人工不直接修改档位。人工输入只有以下四处：</p>
+<div class="tw"><table><thead><tr><th>人工动作</th><th>时限</th><th>影响</th></tr></thead><tbody><tr><td>安全事件的调查与结论</td><td>10 个工作日</td><td>安全事件类指标，进而影响封禁、限制、观察条件</td></tr><tr><td>申诉裁定</td><td>5 个工作日；逾期处罚先中止</td><td>订单或事件是否计入</td></tr><tr><td>新手保留位暂停后的复核</td><td>2 个工作日</td><td>保留位是否恢复</td></tr><tr><td>每日复核新增的行为类限制与封禁</td><td>当日</td><td>只检查数据错误，不重新裁量</td></tr></tbody></table></div>
+
+<h2 id="t5">五、卖家看到什么</h2>
+<h3>5.1 卖家后台“账户健康”页</h3>
+<p>每个品类一块，显示：</p>
+<ul>
+<li>当前档位、进入日期、原因（逐条）。</li>
+<li>每项指标：当前值、原始分子分母、所在区间，以及离上下两条线的距离。例如“准时率 93.8%（近 90 天 122 单中 8 单不准时）。高于警戒线 90%，距优选进入线 95% 还差 1.2 个点”。</li>
+<li>标准档卖家：还差哪几项可以进优选，已连续满足几天。</li>
+<li>观察档卖家：已连续达标几天，还需几天。</li>
+<li>限制档卖家：类型、第几次、哪天期满、期满后会怎样。资金类则显示需补多少。</li>
+<li>计入指标的订单明细，可逐单申诉。</li>
+</ul>
+<h3>5.2 通知时点</h3>
+<div class="tw"><table><thead><tr><th>时点</th><th>内容</th></tr></thead><tbody><tr><td>任一指标到达警戒线的 80%</td><td>预警，例如准时率跌到 92%</td></tr><tr><td>档位变化</td><td>原因、后果、恢复条件</td></tr><tr><td>限制期满前 3 天</td><td>提醒期满日与重置日的含义</td></tr><tr><td>进入优选的第 1 天和第 7 天</td><td>进度与结果</td></tr><tr><td>保证金低于下限的 120%</td><td>预警</td></tr></tbody></table></div>
+
+<h2 id="t6">六、附：参数一览</h2>
+<div class="tw"><table><thead><tr><th>参数</th><th>值</th></tr></thead><tbody><tr><td>订单表现类指标的统计周期</td><td>近 90 天</td></tr><tr><td>安全事件、上游夺回率的统计周期</td><td>近 365 天</td></tr><tr><td>小样本折算单量</td><td>20</td></tr><tr><td>上游夺回率的品类平均取值</td><td>固定 2%</td></tr><tr><td>调查中事件的计入期限</td><td>立案后 10 个工作日</td></tr><tr><td>新手期毕业</td><td>该品类累计完成 10 单且入驻 14 天</td></tr><tr><td>优选进入需连续达标</td><td>7 天</td></tr><tr><td>观察恢复需连续达标</td><td>7 天</td></tr><tr><td>行为类限制期</td><td>第 1 次 14 天，第 2 次 30 天，第 3 次封禁</td></tr><tr><td>限制次数累计回看</td><td>180 天</td></tr><tr><td>限制期满后至少观察</td><td>14 天</td></tr><tr><td>优选要求无行为类限制的天数</td><td>180 天</td></tr><tr><td>负余额红线</td><td>低于 −50 美元，或为负连续超过 14 天</td></tr></tbody></table></div>
+<p>各条件的阈值见第二步的条件表。</p>
+
+</div></main>
+</section>
+
+<section class="tabp" id="tab-level" role="tabpanel" aria-labelledby="tb-level" hidden>
+<div class="band sub"><div class="wrap">
+<p class="lead">段位看长期累积的信用，决定平台肯给卖家多大的额度和多好的资金条件。它分四步得出：算成长分，定等级与段位，按升降级规则得出最终段位，再由档位决定权益是否生效。段位不参与排序。</p>
+<nav><a href="#l1">段位是什么</a><a href="#l1d">与现行等级的差别</a><a href="#l21">第一步 算成长分</a><a href="#l22">第二步 定等级与段位</a><a href="#l23">第三步 升降级规则</a><a href="#l3">段位的权益</a><a href="#l4">买家与卖家看到什么</a><a href="#l5">存量卖家迁移</a><a href="#l6">未写明的地方</a></nav>
+<div class="flow" aria-label="段位判定四步流程"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 698" role="img" font-family="Inter, Noto Sans SC, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif"><title>段位判定四步流程</title><defs><marker id="agl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#00463c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect width="920" height="698" fill="#f6f8f7"/><rect x="24" y="24" width="872" height="134" rx="12" fill="#ffffff" stroke="#d9e2df"/><path d="M24 74 L24 36 Q24 24 36 24 L884 24 Q896 24 896 36 L896 74 Z" fill="#00463c"/><text x="44" y="49" font-size="17" font-weight="700" fill="#ffffff" text-anchor="start" dominant-baseline="central">第一步：算成长分</text><text x="196" y="50" font-size="13" font-weight="400" fill="#cfe3dc" text-anchor="start" dominant-baseline="central">每个卖家 × 每个品类，近 730 天</text><text x="876" y="50" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="end" dominant-baseline="central">产出：成长分</text><text x="44" y="105" font-size="13.5" font-weight="400" fill="#14201d" text-anchor="start" dominant-baseline="central">每笔订单得一个订单分（最高 +3，最低 −5），每个已确认的安全事件扣一个事件分。</text><text x="44" y="131" font-size="13.5" font-weight="400" fill="#14201d" text-anchor="start" dominant-baseline="central">按时效加权后求和：365 天内 100%，366 至 730 天 50%，更早不计。最低为 0。</text><path d="M460.0 162 L460.0 188" stroke="#00463c" stroke-width="2.2" fill="none" marker-end="url(#agl)"/><text x="476.0" y="175" font-size="13" font-weight="600" fill="#00463c" text-anchor="start" dominant-baseline="central">成长分</text><rect x="24" y="196" width="872" height="134" rx="12" fill="#ffffff" stroke="#d9e2df"/><path d="M24 246 L24 208 Q24 196 36 196 L884 196 Q896 196 896 208 L896 246 Z" fill="#00463c"/><text x="44" y="221" font-size="17" font-weight="700" fill="#ffffff" text-anchor="start" dominant-baseline="central">第二步：定等级与段位</text><text x="230" y="222" font-size="13" font-weight="400" fill="#cfe3dc" text-anchor="start" dominant-baseline="central">成长分对照门槛表，再检查准入条件</text><text x="876" y="222" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="end" dominant-baseline="central">产出：应得段位</text><text x="44" y="277" font-size="13.5" font-weight="400" fill="#14201d" text-anchor="start" dominant-baseline="central">成长分命中的最高门槛即等级；每 10 级一个段位。</text><text x="44" y="303" font-size="13.5" font-weight="400" fill="#14201d" text-anchor="start" dominant-baseline="central">还须满足入驻时长、无欺诈事件、无行为类限制；不满足则停在条件允许的最高段位。</text><path d="M460.0 334 L460.0 360" stroke="#00463c" stroke-width="2.2" fill="none" marker-end="url(#agl)"/><text x="476.0" y="347" font-size="13" font-weight="600" fill="#00463c" text-anchor="start" dominant-baseline="central">应得段位 + 上一日段位</text><rect x="24" y="368" width="872" height="160" rx="12" fill="#ffffff" stroke="#d9e2df"/><path d="M24 418 L24 380 Q24 368 36 368 L884 368 Q896 368 896 380 L896 418 Z" fill="#00463c"/><text x="44" y="393" font-size="17" font-weight="700" fill="#ffffff" text-anchor="start" dominant-baseline="central">第三步：升降级规则</text><text x="213" y="394" font-size="13" font-weight="400" fill="#cfe3dc" text-anchor="start" dominant-baseline="central">应得段位还不是最终段位</text><text x="876" y="394" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="end" dominant-baseline="central">产出：最终段位</text><text x="44" y="449" font-size="13.5" font-weight="400" fill="#14201d" text-anchor="start" dominant-baseline="central">升段：下一次计算即升。</text><text x="44" y="475" font-size="13.5" font-weight="400" fill="#14201d" text-anchor="start" dominant-baseline="central">因分数不足降段：进入 30 天保级期，期满仍不足才降。</text><text x="44" y="501" font-size="13.5" font-weight="400" fill="#14201d" text-anchor="start" dominant-baseline="central">因准入条件失效降段：当日生效。封禁：成长分清零。</text><path d="M460.0 532 L460.0 558" stroke="#00463c" stroke-width="2.2" fill="none" marker-end="url(#agl)"/><text x="476.0" y="545" font-size="13" font-weight="600" fill="#00463c" text-anchor="start" dominant-baseline="central">最终段位 + 当日档位</text><rect x="24" y="566" width="872" height="108" rx="12" fill="#ffffff" stroke="#d9e2df"/><path d="M24 616 L24 578 Q24 566 36 566 L884 566 Q896 566 896 578 L896 616 Z" fill="#00463c"/><text x="44" y="591" font-size="17" font-weight="700" fill="#ffffff" text-anchor="start" dominant-baseline="central">第四步：生效权益</text><text x="196" y="592" font-size="13" font-weight="400" fill="#cfe3dc" text-anchor="start" dominant-baseline="central">档位是段位权益的开关</text><text x="876" y="592" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="end" dominant-baseline="central">产出：生效权益</text><text x="44" y="647" font-size="13.5" font-weight="400" fill="#14201d" text-anchor="start" dominant-baseline="central">档位为优选、标准：按本段位。新手、观察：按 Bronze。限制、封禁：无。</text></svg></div>
+</div></div>
+<main class="band"><div class="doc">
+<p>依据：《卖家等级体系 · 完整设计 V1》（06）；成长分的订单字段口径沿用现行《IGV C2C 卖家等级规则（内部版）》。数值均为 V1 初始值。</p>
+
+<h2 id="l1">一、段位是什么</h2>
+<p>一句话：流量看当前表现，额度看累计信用。档位管前者，段位管后者。平台放给卖家的额度（更快结算、更低保证金、更高单价上限）一旦放错，损失由平台和买家承担，所以这类信任只能靠时间和累计记录来建立。</p>
+<div class="tw"><table><thead><tr><th>概念</th><th>含义</th><th>取值</th></tr></thead><tbody>
+<tr><td>成长分</td><td>卖家在一个品类近两年累积的分数，有加分、有扣分、随时间折减</td><td>不小于 0 的数</td></tr>
+<tr><td>等级（Lv）</td><td>成长分命中的最高门槛。是段位内的进度刻度，本身不挂权益</td><td>Lv.0 起，不设上限</td></tr>
+<tr><td>段位</td><td>等级的分段，每 10 级一个。权益只随段位变化</td><td>Bronze、Silver、Gold、Platinum、Diamond、Legend；Lv.0 无段位</td></tr>
+<tr><td>生效权益</td><td>卖家当天实际享有的权益。由段位和当日档位共同决定</td><td>本段位、Bronze 或无</td></tr>
+</tbody></table></div>
+<h3>段位要起的三个作用</h3>
+<div class="tw"><table><thead><tr><th>作用</th><th>含义</th><th>在规则里的体现</th></tr></thead><tbody>
+<tr><td>给卖家一个值得爬的梯子</td><td>做得好、做得久，能得到实在的好处</td><td>每个段位有确定的权益</td></tr>
+<tr><td>让平台按证据放额度</td><td>平台对卖家的信任随证据增加</td><td>权益集中在资金与额度上；高段位有入驻时长要求</td></tr>
+<tr><td>让作恶有代价</td><td>累积的等级是只在 iGV 有效的资产，作恶即失去</td><td>欺诈事件扣分、失去准入资格；封禁清零</td></tr>
+</tbody></table></div>
+<h3>计算对象与时间</h3>
+<ul>
+<li>每个卖家在每个品类各算一份。买家在某品类看到的是卖家在该品类的段位。</li>
+<li>每日计算一次，在档位计算之后运行，因为生效权益要读取当日档位。</li>
+<li>按订单和事件的当前状态重算，不按流水累加。退款取消、申诉成功后分数自动恢复。</li>
+<li>人工不参与段位判定。段位只因两类人工结论变化：安全事件的确认，申诉的裁定。</li>
+<li>个人寄售卖家不参与等级。</li>
+</ul>
+
+<h3 id="l1d">与现行卖家等级的差别</h3>
+<p>现行等级只度量“做了多少单”，不挂任何权益；新段位度量“近两年积累了多少信用”，并且直接决定额度。名称和框架没变，变的是分怎么算、段位要满足什么条件、每个段位给什么。</p>
+<h4>保留不变的</h4>
+<ul>
+<li>Lv 等级和 Bronze 到 Legend 六个段位的名称。</li>
+<li>游戏金币、物品、礼品卡的门槛表：Lv.1 为 1 分，Silver 100 分，Gold 500 分，直到 Legend 50,000 分。</li>
+<li>订单的正分规则：确认收货 +1，准时 +1，人工好评 +1，人工差评 −1。</li>
+<li>每日计算一次，按订单当前状态重算。</li>
+</ul>
+<h4>改变的</h4>
+<div class="tw"><table><thead><tr><th>方面</th><th>现行等级</th><th>新段位规则</th></tr></thead><tbody>
+<tr><td>退款的计分</td><td>一律整单 0 分，没有负分</td><td>卖家责任退款 −2，争议败诉 −5；非卖家责任退款仍为 0</td></tr>
+<tr><td>安全事件</td><td>不影响等级。夺回、虚假发货的卖家分数一分不少</td><td>上游夺回已赔付 −5，虚假发货、站外交易 −20；封禁则清零</td></tr>
+<tr><td>刷单</td><td>照常计分</td><td>确认刷单的订单不计分</td></tr>
+<tr><td>防刷</td><td>无</td><td>低于 2 美元的订单不计正分；同一买家每自然月最多 5 单计正分</td></tr>
+<tr><td>时间范围</td><td>全部历史订单累加，永不衰减</td><td>只算近 730 天：365 天内 100%，366 至 730 天 50%，更早不计</td></tr>
+<tr><td>品类</td><td>全平台一个统一等级</td><td>每个品类各算一份</td></tr>
+<tr><td>游戏账号、代练、陪练的门槛</td><td>与游戏金币相同</td><td>游戏金币门槛除以 5，向上取整</td></tr>
+<tr><td>准入条件</td><td>无，分数够就升</td><td>还要满足入驻时长（Silver 30 天至 Diamond 365 天）、近 365 天无欺诈事件、近 180 天无行为类限制</td></tr>
+<tr><td>降级</td><td>分数下降当日降，无缓冲</td><td>因分数不足降段有 30 天保级期；因准入条件失效降段当日生效</td></tr>
+<tr><td>权益</td><td>不挂钩任何权益，仅展示</td><td>11 项：结算速度、保证金比例、单笔上限、准备金比例、收号资格、活动报名、申诉时限、客户经理等</td></tr>
+<tr><td>与档位的关系</td><td>没有档位概念</td><td>档位是权益的开关：新手、观察按 Bronze，限制、封禁无权益</td></tr>
+<tr><td>买家侧展示</td><td>统一的段位徽章</td><td>按品类显示徽章；观察档不显示；新手期显示“新卖家”</td></tr>
+</tbody></table></div>
+<h4>这些改动要解决的问题</h4>
+<div class="tw"><table><thead><tr><th>现行等级的问题</th><th>新规则的对应改动</th></tr></thead><tbody>
+<tr><td>规模被当成信任：1,000 单每单 1 分的卖家，等级高于 300 单全满分的卖家</td><td>退款和安全事件扣分；高段位有准入条件</td></tr>
+<tr><td>夺回卖家可以满分：安全事件不进等级</td><td>安全事件扣分；确认欺诈即失去 Gold 及以上的资格；封禁清零</td></tr>
+<tr><td>金币单量淹没账号表现：买家在账号列表看到的高段位，多半是金币生意堆出来的</td><td>按品类分别计算和展示</td></tr>
+<tr><td>停业的卖家仍是高段位：分数永不衰减</td><td>两年前的订单不再计分</td></tr>
+<tr><td>等级对卖家没有作用力：只展示，不激励也不约束</td><td>每个段位有确定的资金与额度权益</td></tr>
+</tbody></table></div>
+<p>对存量卖家的影响：多数老卖家的段位会下降，原因是两年以上的订单不再计分、退款开始扣分、账号与金币分开算。过渡安排见<a href="#l5">存量卖家迁移</a>。</p>
+
+
+<h2 id="l2">二、段位怎么算</h2>
+<div class="tw"><table><thead><tr><th>步骤</th><th>做什么</th><th>输入</th><th>产出</th></tr></thead><tbody>
+<tr><td>第一步：算成长分</td><td>给每笔订单和每个安全事件计分，按时效加权后求和</td><td>近 730 天的订单与安全事件</td><td>成长分</td></tr>
+<tr><td>第二步：定等级与段位</td><td>成长分对照门槛表得出等级和段位；再检查准入条件</td><td>成长分、入驻天数、安全事件、行为类限制记录</td><td>应得段位</td></tr>
+<tr><td>第三步：升降级规则</td><td>应得段位与上一日段位比较，决定升、降还是进入保级期</td><td>应得段位、上一日段位与保级期状态</td><td>最终段位</td></tr>
+<tr><td>第四步：生效权益</td><td>按当日档位决定权益是否生效</td><td>最终段位、当日档位</td><td>生效权益</td></tr>
+</tbody></table></div>
+<p>“应得段位”是本页为说明步骤使用的名称，指按当天分数和准入条件算出、尚未经过保级期处理的段位。</p>
+
+<h3 id="l21">第一步：算成长分</h3>
+<div class="f">成长分 = Σ(订单分 × 时效权重) + Σ(事件分 × 时效权重)，最低为 0</div>
+<div class="tw"><table><thead><tr><th>组成</th><th>维度</th><th>是什么</th><th>统计周期</th></tr></thead><tbody>
+<tr><td>订单分</td><td>卖家 × 品类</td><td>每笔订单按当前状态得一个分，最高 +3，最低 −5</td><td>近 730 天</td></tr>
+<tr><td>事件分</td><td>卖家 × 品类</td><td>每个已确认的安全事件扣一个固定分</td><td>近 730 天</td></tr>
+<tr><td>时效权重</td><td>—</td><td>订单或事件距今越久，分数折得越多</td><td>—</td></tr>
+</tbody></table></div>
+<h4>1.1 订单分</h4>
+<p>订单范围：可识别到 seller_id 和订单唯一键的订单；确认收货后才具备计分资格。无售后的订单，订单分 = 确认收货分 + 准时递送分 + 人工评价分。</p>
+<div class="tw"><table><thead><tr><th>计分项</th><th>相关字段定义</th><th>分值</th></tr></thead><tbody><tr><td>确认收货</td><td>receipt_time 非空</td><td>+1</td></tr><tr><td>准时递送</td><td>receipt_time 非空且 is_on_time_deliver = 1；自动与非自动递送均适用</td><td>+1</td></tr><tr><td>人工好评</td><td>is_auto_review = 否 且 review_level_type = 好评</td><td>+1</td></tr><tr><td>人工差评</td><td>is_auto_review = 否 且 review_level_type = 差评</td><td>−1</td></tr><tr><td>中评、系统自动评价</td><td>—</td><td>0</td></tr></tbody></table></div>
+<p>有售后的订单，按 order_after_sales_status 整单取值，不再叠加上表各项：</p>
+<div class="tw"><table><thead><tr><th>售后状态</th><th>相关字段定义</th><th>整单订单分</th></tr></thead><tbody><tr><td>正常</td><td>退款已取消、争议已取消、租户拒绝退款、空值</td><td>按上表计分</td></tr><tr><td>进行中</td><td>争议中、卖家不同意退款、等待确认、卖家拒绝售后待确认、打款失败等</td><td>暂为 0</td></tr><tr><td>最终退款，非卖家责任</td><td>已打款成功、卖家同意退款、租户同意退款，且退款责任类型不属于卖家责任</td><td>0</td></tr><tr><td>最终退款，卖家责任</td><td>同上三个状态，且退款责任类型为晚发货、卖家原因、验号失败、超时未处理</td><td>−2</td></tr><tr><td>最终退款，争议败诉</td><td>平台裁定卖家责任并退款</td><td>−5</td></tr><tr><td>确认刷单</td><td>经人工确认为刷单的订单</td><td>不计分</td></tr></tbody></table></div>
+<p>“租户”指 iGV 平台方。退款责任类型的取值和优先级与档位规则相同，见<a href="#t21">档位规则第一步</a>。</p>
+<h4>计算示例</h4>
+<div class="tw"><table><thead><tr><th>订单状态</th><th>订单分</th></tr></thead><tbody><tr><td>确认收货；准时；人工好评；无售后</td><td>3</td></tr><tr><td>确认收货；准时；无评价；无售后</td><td>2</td></tr><tr><td>确认收货；超时；无评价；无售后</td><td>1</td></tr><tr><td>确认收货；准时；人工差评；无售后</td><td>1</td></tr><tr><td>确认收货；超时；人工差评；无售后</td><td>0</td></tr><tr><td>售后、退款或纠纷进行中</td><td>0</td></tr><tr><td>最终退款，卖家责任（如晚发货）</td><td>−2</td></tr><tr><td>最终退款，争议败诉</td><td>−5</td></tr><tr><td>最终退款，非卖家责任</td><td>0</td></tr></tbody></table></div>
+<h4>1.2 防刷规则（只限制正分）</h4>
+<ol><li>订单金额低于 2 美元的不计正分。</li><li>同一买家对同一卖家，每个自然月最多 5 单计正分。</li><li>扣分不受以上两条限制。</li></ol>
+<h4>1.3 事件分</h4>
+<div class="tw"><table><thead><tr><th>事件（确认后）</th><th>分值</th></tr></thead><tbody><tr><td>上游夺回，已赔付</td><td>−5</td></tr><tr><td>虚假发货</td><td>−20</td></tr><tr><td>站外交易</td><td>−20</td></tr><tr><td>封禁（本人夺回、上游夺回未赔付等）</td><td>成长分清零，不随新账号转移</td></tr></tbody></table></div>
+<h4>1.4 时效权重</h4>
+<div class="tw"><table><thead><tr><th>订单或事件距今</th><th>权重</th></tr></thead><tbody><tr><td>365 天以内</td><td>100%</td></tr><tr><td>366 至 730 天</td><td>50%</td></tr><tr><td>超过 730 天</td><td>0</td></tr></tbody></table></div>
+<p>时效的作用：停业一年的卖家回归时等级自然下降。“累计成交”作为单独数字永久保留并展示，不参与任何计算。</p>
+<p>量级参考：一单满分 3 分。游戏金币卖家一年做约 170 单满分订单到 Gold，约 670 单到 Platinum；游戏账号卖家一年约 34 单到 Gold，约 134 单到 Platinum。</p>
+
+<h3 id="l22">第二步：定等级与段位</h3>
+<h4>2.1 成长分对照门槛表</h4>
+<div class="f">等级 = 成长分命中的最高等级门槛：level = max(level_no where 门槛分 ≤ 成长分)</div>
+<p>游戏账号、代练、陪练的门槛 = 游戏金币、物品、礼品卡的门槛 ÷ 5，向上取整，因为这些品类单价高、单量少。门槛走配置表，不写死在业务代码中。</p>
+<div class="tw"><table><thead><tr><th>段位</th><th>等级范围</th><th>游戏金币、物品、礼品卡</th><th>游戏账号、代练、陪练</th></tr></thead><tbody><tr><td>无</td><td>Lv.0</td><td>0</td><td>0</td></tr><tr><td>Bronze</td><td>Lv.1 – 10</td><td>1 – 99</td><td>1 – 19</td></tr><tr><td>Silver</td><td>Lv.11 – 20</td><td>100 – 499</td><td>20 – 99</td></tr><tr><td>Gold</td><td>Lv.21 – 30</td><td>500 – 1,999</td><td>100 – 399</td></tr><tr><td>Platinum</td><td>Lv.31 – 40</td><td>2,000 – 9,999</td><td>400 – 1,999</td></tr><tr><td>Diamond</td><td>Lv.41 – 50</td><td>10,000 – 49,999</td><td>2,000 – 9,999</td></tr><tr><td>Legend</td><td>Lv.51 起</td><td>50,000 起</td><td>10,000 起</td></tr></tbody></table></div>
+<details class="fold"><summary>展开逐级门槛表（Lv.0 至 Lv.52）</summary>
+<p>Lv.1 至 Lv.11 逐级固定配置；Lv.12 起按等级段每级等额增长：Lv.12–16 每级 +30，Lv.17–21 +50，Lv.22–26 +100，Lv.27–31 +200，Lv.32–36 +500，Lv.37–41 +1,100，Lv.42–46 +2,500，Lv.47–51 +5,500，Lv.52 起 +10,000，不设上限。</p>
+<div class="tw"><table><thead><tr><th>等级</th><th>段位</th><th>游戏金币、物品、礼品卡</th><th>游戏账号、代练、陪练</th></tr></thead><tbody><tr><td>Lv.0</td><td>无</td><td>0</td><td>0</td></tr><tr><td>Lv.1</td><td>Bronze</td><td>1</td><td>1</td></tr><tr><td>Lv.2</td><td>Bronze</td><td>5</td><td>1</td></tr><tr><td>Lv.3</td><td>Bronze</td><td>10</td><td>2</td></tr><tr><td>Lv.4</td><td>Bronze</td><td>15</td><td>3</td></tr><tr><td>Lv.5</td><td>Bronze</td><td>20</td><td>4</td></tr><tr><td>Lv.6</td><td>Bronze</td><td>30</td><td>6</td></tr><tr><td>Lv.7</td><td>Bronze</td><td>40</td><td>8</td></tr><tr><td>Lv.8</td><td>Bronze</td><td>50</td><td>10</td></tr><tr><td>Lv.9</td><td>Bronze</td><td>65</td><td>13</td></tr><tr><td>Lv.10</td><td>Bronze</td><td>80</td><td>16</td></tr><tr><td>Lv.11</td><td>Silver</td><td>100</td><td>20</td></tr><tr><td>Lv.12</td><td>Silver</td><td>130</td><td>26</td></tr><tr><td>Lv.13</td><td>Silver</td><td>160</td><td>32</td></tr><tr><td>Lv.14</td><td>Silver</td><td>190</td><td>38</td></tr><tr><td>Lv.15</td><td>Silver</td><td>220</td><td>44</td></tr><tr><td>Lv.16</td><td>Silver</td><td>250</td><td>50</td></tr><tr><td>Lv.17</td><td>Silver</td><td>300</td><td>60</td></tr><tr><td>Lv.18</td><td>Silver</td><td>350</td><td>70</td></tr><tr><td>Lv.19</td><td>Silver</td><td>400</td><td>80</td></tr><tr><td>Lv.20</td><td>Silver</td><td>450</td><td>90</td></tr><tr><td>Lv.21</td><td>Gold</td><td>500</td><td>100</td></tr><tr><td>Lv.22</td><td>Gold</td><td>600</td><td>120</td></tr><tr><td>Lv.23</td><td>Gold</td><td>700</td><td>140</td></tr><tr><td>Lv.24</td><td>Gold</td><td>800</td><td>160</td></tr><tr><td>Lv.25</td><td>Gold</td><td>900</td><td>180</td></tr><tr><td>Lv.26</td><td>Gold</td><td>1,000</td><td>200</td></tr><tr><td>Lv.27</td><td>Gold</td><td>1,200</td><td>240</td></tr><tr><td>Lv.28</td><td>Gold</td><td>1,400</td><td>280</td></tr><tr><td>Lv.29</td><td>Gold</td><td>1,600</td><td>320</td></tr><tr><td>Lv.30</td><td>Gold</td><td>1,800</td><td>360</td></tr><tr><td>Lv.31</td><td>Platinum</td><td>2,000</td><td>400</td></tr><tr><td>Lv.32</td><td>Platinum</td><td>2,500</td><td>500</td></tr><tr><td>Lv.33</td><td>Platinum</td><td>3,000</td><td>600</td></tr><tr><td>Lv.34</td><td>Platinum</td><td>3,500</td><td>700</td></tr><tr><td>Lv.35</td><td>Platinum</td><td>4,000</td><td>800</td></tr><tr><td>Lv.36</td><td>Platinum</td><td>4,500</td><td>900</td></tr><tr><td>Lv.37</td><td>Platinum</td><td>5,600</td><td>1,120</td></tr><tr><td>Lv.38</td><td>Platinum</td><td>6,700</td><td>1,340</td></tr><tr><td>Lv.39</td><td>Platinum</td><td>7,800</td><td>1,560</td></tr><tr><td>Lv.40</td><td>Platinum</td><td>8,900</td><td>1,780</td></tr><tr><td>Lv.41</td><td>Diamond</td><td>10,000</td><td>2,000</td></tr><tr><td>Lv.42</td><td>Diamond</td><td>12,500</td><td>2,500</td></tr><tr><td>Lv.43</td><td>Diamond</td><td>15,000</td><td>3,000</td></tr><tr><td>Lv.44</td><td>Diamond</td><td>17,500</td><td>3,500</td></tr><tr><td>Lv.45</td><td>Diamond</td><td>20,000</td><td>4,000</td></tr><tr><td>Lv.46</td><td>Diamond</td><td>22,500</td><td>4,500</td></tr><tr><td>Lv.47</td><td>Diamond</td><td>28,000</td><td>5,600</td></tr><tr><td>Lv.48</td><td>Diamond</td><td>33,500</td><td>6,700</td></tr><tr><td>Lv.49</td><td>Diamond</td><td>39,000</td><td>7,800</td></tr><tr><td>Lv.50</td><td>Diamond</td><td>44,500</td><td>8,900</td></tr><tr><td>Lv.51</td><td>Legend</td><td>50,000</td><td>10,000</td></tr><tr><td>Lv.52 起</td><td>Legend</td><td>60,000 起，每级 +10,000</td><td>12,000 起，每级 +2,000</td></tr></tbody></table></div>
+</details>
+<h4>2.2 准入条件</h4>
+<p>成长分达到门槛，还须满足准入条件才能进入对应段位；不满足时停在条件允许的最高段位。</p>
+<div class="tw"><table><thead><tr><th>段位</th><th>入驻时长</th><th>近 365 天无确认的欺诈事件</th><th>近 180 天无行为类限制</th></tr></thead><tbody><tr><td>Bronze</td><td>无</td><td>—</td><td>—</td></tr><tr><td>Silver</td><td>30 天</td><td>—</td><td>—</td></tr><tr><td>Gold</td><td>90 天</td><td>需要</td><td>—</td></tr><tr><td>Platinum</td><td>180 天</td><td>需要</td><td>需要</td></tr><tr><td>Diamond</td><td>365 天</td><td>需要</td><td>需要</td></tr><tr><td>Legend</td><td>365 天</td><td>需要</td><td>需要</td></tr></tbody></table></div>
+<ul>
+<li>欺诈事件指确认的虚假发货、站外交易、本人夺回、上游夺回未赔付。“上游夺回，已赔付”只扣分，不触发此条。</li>
+<li>入驻时长的作用：单量可以在短时间内堆出来，时间堆不出来。账号的问题往往几个月后才暴露，所以高额度必须等得起。</li>
+<li>例：成长分已到 Gold 门槛、入驻 62 天的卖家，应得段位是 Silver；满 90 天后的下一次计算升为 Gold。</li>
+</ul>
+
+<h3 id="l23">第三步：升降级规则</h3>
+<p>应得段位还不是最终段位。升段立即生效；降段要区分原因。</p>
+<div class="tw"><table><thead><tr><th>情形</th><th>规则</th><th>何时生效</th></tr></thead><tbody>
+<tr><td>升段</td><td>成长分与准入条件同时满足</td><td>下一次计算</td></tr>
+<tr><td>Lv 在段位内变动</td><td>随成长分每日升降，无缓冲；降级后只看当前成长分距下一门槛的差距</td><td>每日</td></tr>
+<tr><td>因成长分不足而降段</td><td>进入 30 天保级期，期内段位与权益不变，并通知卖家需要回到的分数</td><td>期满仍不足才降</td></tr>
+<tr><td>因准入条件失效而降段</td><td>无保级期。例如确认一次虚假发货，Gold 及以上的卖家当日降到 Silver</td><td>当日</td></tr>
+<tr><td>封禁</td><td>成长分清零</td><td>当日</td></tr>
+<tr><td>申诉成功</td><td>相关订单与事件从计算中剔除，自动恢复</td><td>下一次计算</td></tr>
+</tbody></table></div>
+<p>保级期只给“分数自然下滑”的卖家，因为时效折算和淡季会让分数波动。出现欺诈的卖家没有缓冲。</p>
+<h4>每日运行顺序</h4>
+<ol><li>档位计算。</li><li>成长分与等级计算，读取当日档位。</li><li>按生效权益更新结算配置、保证金下限、单笔上限、准备金比例。</li><li>发送等级相关通知。</li></ol>
+
+<h2 id="l3">三、段位的权益</h2>
+<h3>3.1 权益表</h3>
+<div class="tw"><table><thead><tr><th>权益</th><th>Bronze</th><th>Silver</th><th>Gold</th><th>Platinum</th><th>Diamond</th><th>Legend</th></tr></thead><tbody><tr><td>标准品结算（确认收货后入可提余额）</td><td>现行周期</td><td>现行周期</td><td>次日</td><td>当日</td><td>当日</td><td>当日</td></tr><tr><td>游戏账号、代练、陪练保证金（占在售总额）</td><td>10%</td><td>10%</td><td>8%</td><td>6%</td><td>5%</td><td>5%</td></tr><tr><td>FC 系列游戏金币、礼品卡保证金折扣</td><td>无</td><td>无</td><td>80%</td><td>60%</td><td>50%</td><td>50%</td></tr><tr><td>游戏账号、代练、陪练单笔上限（可扣资金的倍数）</td><td>2 倍</td><td>2 倍</td><td>3 倍</td><td>4 倍</td><td>5 倍</td><td>5 倍</td></tr><tr><td>单笔上限封顶（美元）</td><td>500</td><td>500</td><td>1,000</td><td>2,000</td><td>3,000</td><td>5,000</td></tr><tr><td>可溯源多手账号准备金</td><td>10%</td><td>10%</td><td>8%</td><td>6%</td><td>5%</td><td>5%</td></tr><tr><td>发布收号需求</td><td>否</td><td>否</td><td>可</td><td>可</td><td>可</td><td>可</td></tr><tr><td>活动与推荐位报名</td><td>否</td><td>否</td><td>可</td><td>可</td><td>可</td><td>可</td></tr><tr><td>申诉答复时限（工作日）</td><td>5</td><td>5</td><td>3</td><td>3</td><td>2</td><td>2</td></tr><tr><td>专属客户经理</td><td>否</td><td>否</td><td>否</td><td>否</td><td>有</td><td>有</td></tr><tr><td>佣金减免（百分点，待启用）</td><td>0</td><td>0</td><td>0</td><td>0.5</td><td>1.0</td><td>1.5</td></tr></tbody></table></div>
+<p>保证金最低 100 美元，按比例计算的保证金封顶 3,000 美元；单笔上限最低 100 美元。一手托管账号单笔上限再乘以 2；无溯源多手账号单笔上限与 300 美元取低。保证金、单笔上限、准备金的具体算法见<a href="#fund">资金规则</a>。</p>
+<h3>3.2 第四步：档位决定权益是否生效</h3>
+<p>档位是段位权益的开关。段位高但最近做得差的卖家，额度立刻收回到最低一档，段位本身不动，做好了就拿回来。</p>
+<div class="tw"><table><thead><tr><th>当日档位</th><th>生效权益</th></tr></thead><tbody><tr><td>优选、标准</td><td>按本段位</td></tr><tr><td>新手</td><td>按 Bronze，另受新手期上限约束（单笔 100 美元等）</td></tr><tr><td>观察</td><td>按 Bronze，段位保留；恢复到标准后权益立即恢复</td></tr><tr><td>限制</td><td>无</td></tr><tr><td>封禁</td><td>无，成长分清零</td></tr></tbody></table></div>
+<p>反过来也成立：近 90 天表现很好但入驻不久的卖家，流量上已经是优选，额度仍是 Bronze 或 Silver 的水平。流量可以很快给，额度要慢慢给。</p>
+<h4>示例</h4>
+<div class="tw"><table><thead><tr><th>卖家</th><th>档位</th><th>成长分</th><th>等级与段位</th><th>生效权益</th><th>说明</th></tr></thead><tbody>
+<tr><td>优质金币，400 单</td><td>优选</td><td>1,051</td><td>Lv.26 Gold</td><td>Gold</td><td></td></tr>
+<tr><td>常晚发金币，90 单</td><td>观察</td><td>187</td><td>Lv.13 Silver</td><td>Bronze</td><td>段位保留，权益收回</td></tr>
+<tr><td>高退款金币，60 单</td><td>限制</td><td>93</td><td>Lv.10 Bronze</td><td>无</td><td>退款扣掉 24 分</td></tr>
+<tr><td>优质账号，25 单</td><td>优选</td><td>66</td><td>Lv.17 Silver</td><td>Silver</td><td>流量优先，额度仍按 Silver</td></tr>
+<tr><td>账号，40 单，1 次上游夺回</td><td>标准</td><td>101</td><td>Lv.21 Gold</td><td>Gold</td><td>夺回扣 5 分</td></tr>
+<tr><td>本人夺回</td><td>封禁</td><td>0</td><td>Lv.0</td><td>无</td><td>清零</td></tr>
+</tbody></table></div>
+<p class="note">示例取自《卖家等级体系 · 完整设计 V1》第 8 节参考实现在样例数据上的输出。</p>
+
+<h2 id="l4">四、买家与卖家看到什么</h2>
+<h3>4.1 买家侧展示</h3>
+<div class="tw"><table><thead><tr><th>位置或情形</th><th>展示</th></tr></thead><tbody><tr><td>卖家名旁</td><td>当前品类的段位徽章</td></tr><tr><td>徽章悬停或店铺页</td><td>近 90 天成交数、准时率、平均交付时长、确认的安全事件数；累计成交；入驻时间</td></tr><tr><td>观察档</td><td>不显示徽章，只显示事实数字</td></tr><tr><td>新手期</td><td>显示“新卖家”标识，不显示段位</td></tr><tr><td>个人寄售卖家</td><td>不参与等级，显示“原主已验证，邮箱由平台托管”</td></tr></tbody></table></div>
+<h3>4.2 卖家后台“等级中心”</h3>
+<p>每个品类显示：</p>
+<ul>
+<li>当前段位、Lv、成长分，距下一级和下一段位各差多少分。</li>
+<li>近 30 天的加分与扣分明细，逐条对应到订单或事件。</li>
+<li>未计正分的订单数及原因（金额过低、同一买家超限）。</li>
+<li>准入条件逐项的状态，例如“Gold 需入驻满 90 天，现 62 天”。</li>
+<li>保级期倒计时及需要回到的分数。</li>
+<li>本段位的权益清单，标明当前生效或因档位被收回，以及下一段位多出哪些。</li>
+</ul>
+<h3>4.3 通知时点</h3>
+<ul><li>升级。</li><li>进入保级期；保级期剩 7 天。</li><li>降段。</li><li>权益因档位被收回与恢复。</li></ul>
+
+<h2 id="l5">五、存量卖家迁移</h2>
+<ol><li>用新算法对全部卖家影子计算两周，不生效，产出现段位与新段位对照表。</li><li>检查段位分布，必要时调整门槛。目标分布：Bronze 约 50%，Silver 25%，Gold 15%，Platinum 7%，Diamond 2.5%，Legend 0.5%，各允许上下浮动一半。</li><li>提前 30 天公告新规则与权益表。</li><li>生效日：新段位高于或等于现段位的，直接按新段位；低于现段位的，给 90 天保级期，期内徽章与权益按现段位。</li><li>保级期满按实际成长分定段。</li></ol>
+<p>多数老卖家的分数会下降，原因有三：两年以上的订单不再计分、退款开始扣分、账号与金币分开算。90 天保级期是为了让这次调整不是一次性的打击。</p>
+
+<h2 id="l6">六、规则没写明的地方</h2>
+<ul>
+<li><b>迁移保级期“按现段位”给权益，而现段位不分品类。</b>金币单量堆出的高段位，90 天内会在账号品类拿到高倍数的单笔上限和低比例的准备金。保级期是否只保留徽章、资金类权益按新段位，需要确认。</li>
+<li><b>现行佣金与结算周期未知。</b>Gold 次日、Platinum 当日结算相对现行有多大吸引力无法评估；佣金减免标为待启用。</li>
+<li><b>入驻时长按卖家还是按品类起算。</b>老卖家新开一个品类，入驻时长是否从头算，未写。</li>
+<li><b>“近 180 天无行为类限制”看本品类还是任一品类。</b>未写。</li>
+<li><b>时效权重按哪个日期算“距今”。</b>订单是付款时间还是确认收货时间，事件是立案日期还是确认日期，未写。</li>
+<li><b>保级期的细节。</b>期内分数回升是否立即结束保级期；降段后短期内再次不足是否重新给保级期，未写。</li>
+<li><b>有售后的订单“整单取值”是本页的解读。</b>原文只列了各状态的分值，没有写卖家责任退款的 −2 是否与确认收货、准时的 +1 叠加。本页按不叠加处理，与现行“整单 0 分”的做法一致。</li>
+<li><b>计算范围。</b>现行规则只对权限状态为“启用”“禁止售卖”的卖家展示和判断，排除 NFT 卖家。新规则未写；现行权限状态与新档位（限制、封禁）如何对应也未写。</li>
+<li><b>游戏账号、代练、陪练的门槛除以 5</b> 是没有数据时的起点，需要用这些品类卖家的单量分布校准。</li>
+</ul>
+</div></main>
+</section>
+
+<section class="tabp" id="tab-fund" role="tabpanel" aria-labelledby="tb-fund" hidden>
+<div class="band top"><div class="wrap">
+<p class="lead">平台对卖家的资金约束只有三件事：交多少保证金，最多能挂多贵的单，以及货款在平台押多久。下文先讲每条规则怎么算，再列出各类卖家的实际情形，最后附一个计算器。</p>
+<div class="concepts">
+<div class="cc"><b>保证金</b><span>账户级的常备押金：游戏账号、代练、陪练按在售总额算，其他品类按固定金额，段位越高越少。</span></div>
+<div class="cc"><b>单笔金额上限</b><span>一个挂牌最多能卖多少钱，由可扣资金和段位决定，超过就不展示。</span></div>
+<div class="cc"><b>平台押款</b><span>按订单或事件暂扣的货款：质保期冻结、准备金、调查冻结、分期结款。</span></div>
+</div>
+<nav class="scroll">
+<a href="#fover">资金规则管什么</a><a href="#deposit">保证金</a><a href="#limit">单笔上限</a><a href="#hold">平台押款</a><a href="#short">资金不足与提现</a><a href="#deduct">扣款与封禁处置</a><a href="#cases">场景</a><a href="#fcalc">计算器</a><a href="#gaps">未写明的地方</a>
+</nav>
+<div class="tl" id="tl" aria-label="一笔账号订单的货款到账时间线">
+<div class="axis" id="axis"></div>
+<div id="rows"></div>
+<div class="legend"><span><i style="background:var(--coralBg)"></i>平台押着，可直接用于赔付</span><span><i style="background:var(--relBg)"></i>已进入可提余额</span><span>示例：质保期 30 天；Gold 段位</span></div>
+</div>
+
+</div></div>
+
+
+<section class="band sec" id="fover"><div class="wrap">
+<h2>〇、资金规则管什么</h2>
+<p>资金规则只有一个目的：让卖家的可损失金额始终大于可骗金额。它由三类约束组成，每类都由段位、档位或账号来源等级中的一项或几项决定。</p>
+<div class="tw"><table>
+<thead><tr><th>约束</th><th>管什么</th><th>适用对象</th><th>由什么决定</th><th>不满足时的后果</th></tr></thead>
+<tbody>
+<tr><td>保证金</td><td>卖家常备押多少钱</td><td>全部专业卖家</td><td>品类、在售总额、段位（经档位开关）</td><td>资金类限制：全部品类隐藏，不可上新</td></tr>
+<tr><td>单笔金额上限</td><td>一个挂牌最多卖多贵</td><td>游戏账号、代练、陪练；新手期的全部品类</td><td>可扣资金、段位（经档位开关）、来源等级</td><td>超过上限的挂牌不展示</td></tr>
+<tr><td>平台押款</td><td>货款在平台押多久</td><td>按订单或事件</td><td>品类、来源等级、段位；是否有调查中的投诉</td><td>到期或结案才释放；确认违约则用于赔付</td></tr>
+</tbody></table></div>
+<p>阅读顺序：先看三类约束各自怎么算（第一至三节），再看资金不够或违约时会发生什么（第四、五节），最后是场景、计算器和规则没写明的地方。档位见<a href="#tier">档位规则</a>，段位见<a href="#level">段位规则</a>。</p>
+<div class="note">个人寄售、经平台收号属于第二期，在专业卖家规则平稳运行 2–3 个月后上线。本页与个人卖家、一手托管有关的内容都是第二期才生效。</div>
+</div></section>
+
+<section class="band sec" id="deposit"><div class="wrap">
+<h2>一、保证金：账号类按在售总额算，其他品类按固定金额，段位越高越少</h2>
+<p>保证金是卖家在平台的常备押金，与具体订单无关，每天按当日数据重算一次。计算要用到卖家在各品类的档位和段位，两者都按“卖家 × 品类”分别计算。</p>
+<div class="rule">算保证金分三步：先用档位确定按哪个段位算；再按品类查出各品类的保证金下限；卖家经营多个品类时，实缴保证金取其中最高的一项，不相加</div>
+
+<h3>第一步：档位决定用哪个段位</h3>
+<div class="tw"><table>
+<thead><tr><th>档位</th><th>保证金按哪个段位算</th><th>额外约束</th></tr></thead>
+<tbody>
+<tr><td>优选、标准</td><td>卖家在该品类的实际段位</td><td>无</td></tr>
+<tr><td>新手</td><td>一律按 Bronze</td><td>新手期在售总额不得超过保证金的 5 倍。换算过来：要挂出某个在售总额，保证金至少为它的 20%</td></tr>
+<tr><td>观察</td><td>一律按 Bronze，段位本身保留</td><td>恢复到标准后立即按原段位</td></tr>
+<tr><td>限制</td><td>无段位权益，按 Bronze</td><td>商品已隐藏、不可上新</td></tr>
+<tr><td>封禁</td><td>不适用</td><td>保证金按封禁处置规则用于赔付</td></tr>
+</tbody></table></div>
+
+<h3>第二步：按品类查金额</h3>
+<p>游戏金币 · FC 系列、游戏礼品卡的保证金 = 基础金额 × 段位折扣率（Bronze、Silver 100%，Gold 80%，Platinum 60%，Diamond、Legend 50%），最低 100 美元。</p>
+<div class="tw"><table>
+<thead><tr><th>档位</th><th>段位</th><th>游戏账号、代练、陪练</th><th class="n">游戏金币 · FC 系列</th><th class="n">游戏礼品卡</th><th class="n">其他游戏金币、游戏物品、游戏充值</th></tr></thead>
+<tbody>
+<tr><td>优选、标准</td><td>Bronze</td><td>在售 × 10%</td><td class="n">1,000</td><td class="n">10,000</td><td class="n">100</td></tr>
+<tr><td>优选、标准</td><td>Silver</td><td>在售 × 10%</td><td class="n">1,000</td><td class="n">10,000</td><td class="n">100</td></tr>
+<tr><td>优选、标准</td><td>Gold</td><td>在售 × 8%</td><td class="n">800</td><td class="n">8,000</td><td class="n">100</td></tr>
+<tr><td>优选、标准</td><td>Platinum</td><td>在售 × 6%</td><td class="n">600</td><td class="n">6,000</td><td class="n">100</td></tr>
+<tr><td>优选、标准</td><td>Diamond</td><td>在售 × 5%</td><td class="n">500</td><td class="n">5,000</td><td class="n">100</td></tr>
+<tr><td>优选、标准</td><td>Legend</td><td>在售 × 5%</td><td class="n">500</td><td class="n">5,000</td><td class="n">100</td></tr>
+<tr><td>观察、限制</td><td>任意，按 Bronze</td><td>在售 × 10%</td><td class="n">1,000</td><td class="n">10,000</td><td class="n">100</td></tr>
+<tr><td>新手</td><td>任意，按 Bronze</td><td>在售 × 10%；受 5 倍在售上限约束，实际需在售 ÷ 5，即在售 × 20%</td><td class="n">1,000 与 在售 ÷ 5 取高</td><td class="n">10,000 与 在售 ÷ 5 取高</td><td class="n">100 与 在售 ÷ 5 取高</td></tr>
+</tbody></table></div>
+<p>游戏账号、代练、陪练三类按比例算出的金额，最低 100 美元，最高 3,000 美元。表中金额单位为美元。</p>
+
+<h3>第三步：多个品类取最高，不相加</h3>
+<p class="tgline"><span class="tg q">待确认</span> “取最高、不相加”是沿用现行保证金规则（FC Coins 与礼品卡取最高）的推导，老板的新规则没有写多品类如何合并。</p>
+<p>每个品类按上表各算一个下限，卖家实缴的保证金是其中最高的那个。例：一个卖家同时卖游戏账号（Gold、标准档，在售 20,000）和 FC27 游戏金币（Silver、标准档）。账号品类下限 1,600，FC 金币下限 1,000，实缴保证金为 1,600。如果他的账号品类掉入观察档，账号下限变为 2,000，实缴随之变为 2,000。</p>
+
+<h3>保证金计算器</h3>
+<div class="calc">
+<div class="form">
+<label>品类<select id="dc-cat"><option value="acct">游戏账号</option><option value="boost">游戏代练</option><option value="play">游戏陪练</option><option value="coin">游戏金币</option><option value="item">游戏物品</option><option value="topup">游戏充值</option><option value="gift">游戏礼品卡</option></select></label>
+<label>游戏<select id="dc-game"><option value="fc">FC 系列（如 FC27）</option><option value="other">其他游戏（如 Dofus、Fortnite）</option></select></label>
+<label>段位（该品类）<select id="dc-tier"><option>Bronze</option><option>Silver</option><option selected>Gold</option><option>Platinum</option><option>Diamond</option><option>Legend</option></select></label>
+<label>档位（该品类）<select id="dc-band"><option>优选</option><option selected>标准</option><option>新手</option><option>观察</option><option>限制</option></select></label>
+<label style="grid-column:1/-1">在售挂牌总额（美元）<input type="number" id="dc-list" value="20000" min="0" step="100" inputmode="decimal"></label>
+</div>
+<div>
+<div class="kpi"><div class="k">该品类保证金下限</div><div class="v" id="dc-out">-</div><div class="d" id="dc-why"></div></div>
+<div class="pay" id="dc-steps"></div>
+</div>
+</div>
+
+<h3>其他规则</h3>
+<ul>
+<li>在售总额增加导致下限上升时，新挂的商品在补缴前不展示，已有挂牌不受影响。</li>
+<li>保证金低于下限，当日进入资金类限制（见第四节），对卖家全部品类生效。低于下限的 120% 时先发预警。</li>
+<li>个人寄售卖家不收保证金，由分期结款代替（见 3.4）。</li>
+<li>保证金在出现违约时可以扣，排在扣款顺序的最后一位（见第五节）。</li>
+<li>存量过渡：现有白名单卖家（FC Coins、礼品卡免补缴）的免补缴保留 90 天，之后一律按上表执行；其他卖家的保证金补缴宽限 30 天。</li>
+<li>新手期在售总额超过保证金 5 倍时怎么处理，原文未写；本页按“超出部分的新挂牌在补缴前不展示”理解，计算器给出的是挂出该在售总额所需的保证金。</li>
+</ul>
+<div class="note"><b>口径说明。</b>
+<ul>
+<li>品类对应：规则原文的“服务”即游戏代练、游戏陪练；“FC Coins”即 FC 系列（如 FC27）的游戏金币，按 1,000 美元计；游戏充值归入“其余”，按 100 美元计。</li>
+<li>FC 系列的游戏物品按 100 美元计（只有 FC 系列的游戏金币按 1,000）。</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band sec" id="limit"><div class="wrap">
+<h2>二、单笔金额上限：可扣资金越多、段位越高，能挂的单越贵</h2>
+<div class="rule">游戏账号、代练、陪练单笔上限 = (保证金 + 准备金余额) × 段位倍数，按段位封顶，最低 100 美元</div>
+<div class="tw"><table>
+<thead><tr><th>段位</th><th class="n">Bronze</th><th class="n">Silver</th><th class="n">Gold</th><th class="n">Platinum</th><th class="n">Diamond</th><th class="n">Legend</th></tr></thead>
+<tbody>
+<tr><td>倍数</td><td class="n">2</td><td class="n">2</td><td class="n">3</td><td class="n">4</td><td class="n">5</td><td class="n">5</td></tr>
+<tr><td>封顶（美元）</td><td class="n">500</td><td class="n">500</td><td class="n">1,000</td><td class="n">2,000</td><td class="n">3,000</td><td class="n">5,000</td></tr>
+</tbody></table></div>
+<h3>按账号来源等级再调整</h3>
+<div class="tw"><table>
+<thead><tr><th>来源等级</th><th>认定条件</th><th>单笔上限</th></tr></thead>
+<tbody>
+<tr><td>一手托管</td><td>原主实名并签约，注册邮箱由平台托管</td><td>上式结果 × 2</td></tr>
+<tr><td>可溯源多手</td><td>卖家交出原始注册邮箱，能提供上一手记录</td><td>上式结果</td></tr>
+<tr><td>无溯源多手</td><td>其余</td><td>上式结果与 300 美元取低</td></tr>
+</tbody></table></div>
+<ul>
+<li>档位同样起作用：新手档单笔上限固定 100 美元；观察档按 Bronze 计算。</li>
+<li>一手托管的 2 倍是在封顶之后乘：老板文件的样例卖家（优选、托管）单笔上限为 6,000，即封顶 3,000 × 2。</li>
+<li>挂牌价超过上限的商品不展示，后台提示“追加保证金到多少即可展示”。</li>
+<li>游戏金币、游戏物品、游戏充值、游戏礼品卡：新手档单笔上限 100 美元，其他档位不设单笔上限。</li>
+<li>个人寄售卖家不适用上式：在系统建议价上下 20% 内定价，单价不超过 2,000 美元。</li>
+</ul>
+<h3>单笔上限计算器</h3>
+<div class="calc">
+<div class="form">
+<label>卖家类型<select id="lc-type"><option value="pro">专业卖家</option><option value="cons">个人寄售</option></select></label>
+<label>品类<select id="lc-cat"><option value="acct">游戏账号</option><option value="boost">游戏代练</option><option value="play">游戏陪练</option><option value="coin">游戏金币</option><option value="item">游戏物品</option><option value="topup">游戏充值</option><option value="gift">游戏礼品卡</option></select></label>
+<label>段位（该品类）<select id="lc-tier"><option>Bronze</option><option>Silver</option><option selected>Gold</option><option>Platinum</option><option>Diamond</option><option>Legend</option></select></label>
+<label>档位（该品类）<select id="lc-band"><option>优选</option><option selected>标准</option><option>新手</option><option>观察</option><option>限制</option></select></label>
+<label>来源等级<select id="lc-src"><option value="t">可溯源多手</option><option value="u">无溯源多手</option><option value="f">一手托管</option></select></label>
+<label>保证金余额（美元）<input type="number" id="lc-dep" value="1600" min="0" step="100" inputmode="decimal"></label>
+<label>准备金余额（美元）<input type="number" id="lc-res" value="400" min="0" step="10" inputmode="decimal"></label>
+<label>挂牌价（美元）<input type="number" id="lc-price" value="800" min="0" step="10" inputmode="decimal"></label>
+</div>
+<div>
+<div class="kpi"><div class="k">单笔上限</div><div class="v" id="lc-out">-</div><div class="d" id="lc-why"></div></div>
+<div class="pay" id="lc-steps"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band sec" id="hold"><div class="wrap">
+<h2>三、平台押款：货款先押在平台，到点或结案再放</h2>
+<p>平台押款为暂扣的卖家货款，可直接用于赔付，分为四种：</p>
+<div class="tw"><table>
+<thead><tr><th>押款</th><th>谁适用</th><th>何时押</th><th>押多少</th><th>何时放</th></tr></thead>
+<tbody>
+<tr><td>质保期冻结（现行做法）</td><td>所有订单</td><td>交付起</td><td>订单全额</td><td>质保期满，转入可提余额</td></tr>
+<tr><td>准备金</td><td>专业卖家的账号订单</td><td>确认收货时</td><td>货款 × 来源等级比例</td><td>满 180 天，逐笔自动释放</td></tr>
+<tr><td>调查冻结</td><td>有安全事件在调查的卖家</td><td>投诉立案当日</td><td>涉事订单金额 × 2</td><td>驳回当日释放；确认则用于赔付</td></tr>
+<tr><td>分期结款（第二期）</td><td>个人卖家</td><td>成交时</td><td>首次寄售押 50%，卖给收号商押 30%；有信用记录的递减</td><td>按 90 天、180 天分期放</td></tr>
+</tbody></table></div>
+
+<h3>3.1 质保期冻结</h3>
+<p>这一条是现行做法，不是老板新规则里的条款；新规则只写“现行周期”，并按段位给标准品更快的结算（Gold 次日，Platinum 及以上当日）。订单交付后，整笔货款在质保期内冻结，期满转入可提余额。账号订单的质保期由卖家设定，多手账号不少于 30 天；一手托管账号不设卖家质保，由成交后 180 天的责任期覆盖。</p>
+
+<h3>3.2 准备金</h3>
+<div class="rule">每笔账号订单确认收货时，按比例从货款中留存，自确认收货日起满 180 天逐笔释放</div>
+<div class="tw"><table>
+<thead><tr><th>来源等级</th><th class="n">Bronze</th><th class="n">Silver</th><th class="n">Gold</th><th class="n">Platinum</th><th class="n">Diamond</th><th class="n">Legend</th></tr></thead>
+<tbody>
+<tr><td>一手托管</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>可溯源多手</td><td class="n">10%</td><td class="n">10%</td><td class="n">8%</td><td class="n">6%</td><td class="n">5%</td><td class="n">5%</td></tr>
+<tr><td>无溯源多手</td><td class="n">20%</td><td class="n">20%</td><td class="n">20%</td><td class="n">20%</td><td class="n">20%</td><td class="n">20%</td></tr>
+</tbody></table></div>
+<ul>
+<li>新手、观察档按 Bronze 的比例；限制档没有段位权益。</li>
+<li>180 天是没有数据时的起点。正式取值应为“夺回发生日距成交日”分布的第 90 百分位，最长 365 天。</li>
+<li>存量过渡：现有账号挂牌公告日起默认标为无溯源多手，但 300 美元限价与 20% 准备金在公告后 30 天内暂不执行，第 31 天生效；期间卖家可提交原始邮箱升级为可溯源多手。</li>
+</ul>
+
+<h3>3.3 调查冻结</h3>
+<div class="rule">夺回投诉立案当日，冻结涉事订单金额的 2 倍，卖家其他资金照常可用</div>
+<p>下面以夺回投诉为例。虚假发货、站外交易的调查是否同样冻结，两份文件写法不同，见第八节。</p>
+<ul>
+<li>买家立案时须附至少一项证据：厂商发来的改密码或改邮箱通知、无法登录的录屏、账号当前绑定信息截图。</li>
+<li>调查期间卖家档位不变；同时有 3 起在调查，则进入观察档。</li>
+<li>卖家有 72 小时恢复账号或提交反证；平台 10 个工作日内结案。超过 10 个工作日未结案，冻结释放，调查可继续但不再影响资金和档位。</li>
+<li>普通账号以三项中满足两项为确认：买家证据显示绑定已被改回；交割快照与现状不一致；卖家 72 小时内未恢复也未反证。一手托管账号以托管邮箱收到的厂商邮件为准。</li>
+</ul>
+<div class="tw"><table>
+<thead><tr><th>结论</th><th>买家</th><th>卖家资金</th><th>档位</th></tr></thead>
+<tbody>
+<tr><td>驳回</td><td>无</td><td>冻结当日释放，不留记录</td><td>不变</td></tr>
+<tr><td>上游夺回，已赔付（卖家 72 小时内全额退款，或提供买家接受的替换）</td><td>退款或替换</td><td>不罚款；成长分扣 5 分</td><td>不变，计入上游夺回率</td></tr>
+<tr><td>上游夺回，未赔付</td><td>平台全额退款</td><td>从准备金、保证金扣回；另罚订单额 100%</td><td>封禁</td></tr>
+<tr><td>本人夺回</td><td>平台 2 个工作日内全额退款</td><td>未放货款与保证金全部扣抵；另罚订单额 100%</td><td>封禁，查关联账号，达门槛即走法律程序</td></tr>
+</tbody></table></div>
+<p>违约金写的是订单额 100%，并注明按卖家协议的法域附录替换；中国卖家入驻协议约定的是 30%。法律追偿门槛为：同一卖家 2 次本人夺回，或单笔不低于 3,000 元人民币等值。</p>
+
+<h3>3.4 分期结款（第二期）</h3>
+<p>个人卖家不交保证金，货款本身就是押金，按信用记录分期放出。“已完结”指一个账号的 180 天责任期满且期间无确认的夺回。</p>
+<div class="tw"><table>
+<thead><tr><th>卖家的信用记录</th><th>个人寄售：验号期满 / 第 90 天 / 第 180 天</th><th>个人卖给收号商：成交时 / 第 180 天</th></tr></thead>
+<tbody>
+<tr><td>首次</td><td>50% / 30% / 20%</td><td>70% / 30%</td></tr>
+<tr><td>已有 1 个账号已完结</td><td>60% / 25% / 15%</td><td>75% / 25%</td></tr>
+<tr><td>已有 3 个账号已完结</td><td>70% / 20% / 10%</td><td>80% / 20%</td></tr>
+</tbody></table></div>
+<ul>
+<li>防止先小后大：信用放款只适用于单价不超过该卖家历史最高成交价 2 倍的账号，超过的按首次比例。</li>
+<li>夺回调查中：该账号停止放款，该卖家其他账号的未放货款同时冻结；驳回后恢复并补发。</li>
+<li>确认本人夺回：该卖家全部未放货款用于退款与违约金，不足部分追偿。</li>
+<li>卖给收号商的账号若被原主夺回，留存款转给收号商；这起夺回不计入收号商的上游夺回率。</li>
+<li>页面顶部的时间线和下方计算器按首次比例计算。</li>
+</ul>
+<h3>平台押款计算器</h3>
+<div class="calc">
+<div class="form">
+<label>卖家类型<select id="hc-type"><option value="pro">专业卖家</option><option value="cons">个人寄售</option><option value="sell">个人卖给收号商</option></select></label>
+<label>品类<select id="hc-cat"><option value="acct">游戏账号</option><option value="other">其他品类</option></select></label>
+<label>段位（该品类）<select id="hc-tier"><option>Bronze</option><option>Silver</option><option selected>Gold</option><option>Platinum</option><option>Diamond</option><option>Legend</option></select></label>
+<label>档位（该品类）<select id="hc-band"><option>优选</option><option selected>标准</option><option>新手</option><option>观察</option><option>限制</option></select></label>
+<label>来源等级<select id="hc-src"><option value="t">可溯源多手</option><option value="u">无溯源多手</option><option value="f">一手托管</option></select></label>
+<label>订单金额（美元）<input type="number" id="hc-ord" value="400" min="0" step="10" inputmode="decimal"></label>
+<label>质保期（天）<input type="number" id="hc-war" value="30" min="0" step="1" inputmode="numeric"></label>
+<label>是否有夺回投诉<select id="hc-cmp"><option value="0">无</option><option value="1">有，调查中</option></select></label>
+</div>
+<div>
+<div class="out">
+<div class="kpi"><div class="k">质保期冻结</div><div class="v" id="hc-o1">-</div><div class="d" id="hc-n1"></div></div>
+<div class="kpi"><div class="k">准备金 / 分期押款</div><div class="v" id="hc-o2">-</div><div class="d" id="hc-n2"></div></div>
+<div class="kpi"><div class="k">调查冻结</div><div class="v" id="hc-o3">-</div><div class="d" id="hc-n3"></div></div>
+<div class="kpi"><div class="k">最终到手</div><div class="v" id="hc-o4">-</div><div class="d" id="hc-n4"></div></div>
+</div>
+<div class="pay" id="hc-steps"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band sec" id="short"><div class="wrap">
+<h2>四、资金不足与提现限制：当日限制，补足后次日恢复</h2>
+<div class="rule">满足任一条件即进入资金类限制：保证金低于下限；余额低于 −50 美元；余额为负连续超过 14 天</div>
+<ul>
+<li>限制期间商品隐藏，不可上新，提现转人工审核。</li>
+<li>补足后，下一次每日判定（UTC 02:00）自动恢复，不需要人工处理。</li>
+<li>资金类限制不计次数、不留记录、不影响进入优选。</li>
+<li>同一天既越过表现红线又资金不足：先按行为类限制处理并计次；期满时资金仍不足，转为资金类限制。</li>
+</ul>
+<h3>提现通道限额</h3>
+<div class="tw"><table>
+<thead><tr><th>档位</th><th>USDT、Volet 等不校验姓名的通道</th></tr></thead>
+<tbody>
+<tr><td>优选、标准</td><td>现行限额</td></tr>
+<tr><td>新手、观察</td><td>每日 500 美元、每月 2,000 美元</td></tr>
+<tr><td>限制</td><td>不可用；其他通道转人工审核</td></tr>
+<tr><td>封禁</td><td>全部冻结</td></tr>
+</tbody></table></div>
+<p>提现地址与 KYC 绑定，变更后 72 小时内不能向新地址提现。</p>
+</div></section>
+
+<section class="band sec" id="deduct"><div class="wrap">
+<h2>五、扣款顺序与封禁后的资金处置</h2>
+<div class="rule">罚金、赔付、违约金依次从可提余额、待结算款、准备金、保证金中扣</div>
+<ul>
+<li>扣到保证金低于下限，即进入资金类限制（见第四节）。</li>
+<li>封禁时，余额、准备金、保证金合并，依次用于涉事买家退款、罚金、违约金。结清后 180 天内没有新的投诉，余款退还到卖家已验证的提现账户。</li>
+<li>各类夺回结论对应的扣款金额见 3.3 的表。</li>
+</ul>
+</div></section>
+
+<section class="band sec" id="cases"><div class="wrap">
+<h2>六、场景：九类卖家的保证金、上限、押款与到账</h2>
+<p>假设：账号订单 400 美元，质保期 30 天，卖可溯源多手账号，现有准备金余额按 0 计；另有说明的除外。金额单位为美元。</p>
+<div class="tw"><table>
+<thead><tr><th>场景</th><th class="n">保证金</th><th class="n">单笔上限</th><th class="n">本单准备金</th><th class="n">投诉时冻结</th><th>到账</th></tr></thead>
+<tbody id="cases-body"></tbody>
+</table></div>
+<p style="font-size:14px;color:var(--mute)">准备金从确认收货（验号期满，约第 1 天）起计 180 天，故约在第 181 天释放。</p>
+</div></section>
+
+<section class="band sec" id="fcalc"><div class="wrap">
+<h2>七、综合计算器</h2>
+<div class="calc">
+<div class="form">
+<label>卖家类型<select id="type"><option value="pro">专业卖家</option><option value="cons">个人寄售</option><option value="sell">个人卖给收号商</option></select></label>
+<label>段位<select id="tier"><option>Bronze</option><option>Silver</option><option selected>Gold</option><option>Platinum</option><option>Diamond</option><option>Legend</option></select></label>
+<label>档位<select id="band"><option>优选</option><option selected>标准</option><option>新手</option><option>观察</option><option>限制</option></select></label>
+<label>来源等级<select id="src"><option value="t">可溯源多手</option><option value="u">无溯源多手</option><option value="f">一手托管</option></select></label>
+<label>在售总额（美元）<input type="number" id="list" value="20000" min="0" step="100" inputmode="decimal"></label>
+<label>现有准备金余额（美元）<input type="number" id="res" value="0" min="0" step="10" inputmode="decimal"></label>
+<label>订单金额（美元）<input type="number" id="ord" value="400" min="0" step="10" inputmode="decimal"></label>
+<label>质保期（天）<input type="number" id="war" value="30" min="0" step="1" inputmode="numeric"></label>
+</div>
+<div>
+<div class="out">
+<div class="kpi"><div class="k">需缴保证金</div><div class="v" id="o1">-</div><div class="d" id="n1"></div></div>
+<div class="kpi"><div class="k">单笔上限</div><div class="v" id="o2">-</div><div class="d" id="n2"></div></div>
+<div class="kpi"><div class="k">本单押住</div><div class="v" id="o3">-</div><div class="d" id="n3"></div></div>
+<div class="kpi"><div class="k">夺回投诉时冻结</div><div class="v" id="o4">-</div><div class="d" id="n4"></div></div>
+</div>
+<div class="pay" id="pay"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band sec" id="gaps"><div class="wrap">
+<h2>八、规则没写明的地方</h2>
+<ul>
+<li><b>多品类保证金取最高还是相加；保证金是卖家级单池还是分品类账户。</b>本页按取最高、单池处理，是沿用现行规则的推导。</li>
+<li><b>“在售总额”的口径。</b>是否含库存数量、被隐藏的挂牌，代练这类没有固定库存的服务怎么算，原文未定义，而它是保证金下限的基数。</li>
+<li><b>档位或段位变化导致下限被动上升时有没有宽限。</b>例如一个品类掉进观察档，比例当日回到 10%，保证金不足即触发全部品类的资金类限制。原文只规定了卖家主动新增挂牌的情形。</li>
+<li><b>新手期在售总额超过保证金 5 倍时的处理</b>，原文未写。</li>
+<li><b>调查冻结从哪个账户冻结、冻不够时怎么办</b>，规则没写；也不会自动变成负余额去触发资金类限制。被冻结的保证金是否仍计入“保证金不低于下限”，也没写。</li>
+<li><b>调查冻结适用于哪些事件。</b>03 写“安全事件调查期间冻结涉事订单金额的 2 倍”，07 只写了夺回投诉。虚假发货、站外交易的调查是否冻结需要确认。</li>
+<li><b>卖家 72 小时内恢复了买家访问，算哪种结论。</b>03 写按虚假发货处理、第二次按夺回处理；05 和 07 的三种结论没有覆盖这种情形。</li>
+<li>夺回确认后，被冻结的钱是否直接用于赔付买家，规则只写了档位后果。</li>
+<li>“涉事金额”是订单实付额，还是包含其他费用，没有定义。</li>
+<li>一手托管账号不设卖家质保，规则里没有它的结算节点。</li>
+<li>平台先行退款（确认夺回后 2 个工作日内退给买家）仍是待 OD 确认的假设。</li>
+<li>现行结算周期未知，所以 Gold 次日、Platinum 当日结算（仅标准品）对卖家的吸引力无法评估；本页的“质保期冻结”是现行做法。</li>
+<li>准备金持有 180 天，而合同保障承诺的找回协助超过一年；180 天之后的夺回只剩保证金可扣。</li>
+</ul>
+</div></section>
+
+
+</section>
+<section class="tabp" id="tab-sort" role="tabpanel" aria-labelledby="tb-sort" hidden>
+<div class="band sub"><div class="wrap">
+<p class="lead">一件商品排在哪里，分三步决定：先筛掉不能展示的挂牌，再按品类用各自的排序键排出先后，最后套用默认购买位和新手保留位。档位决定能否展示和排序折扣，段位不参与排序。</p>
+<nav><a href="#st1">设计逻辑</a><a href="#st2">与现行 Best Match 对照</a><a href="#st3">第一步 展示资格</a><a href="#st40">第二步 按品类排序</a><a href="#st45">第三步 位置规则</a><a href="#st-calc">排序计算器</a><a href="#st-demo">分组排序演示器</a><a href="#st9">未写明的地方</a></nav>
+<div class="flow" aria-label="商品排序三步流程"><svg viewBox="0 0 680 320" role="img"><title>商品排序三步流程</title><defs><marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<a href="#st3"><rect x="60" y="16" width="560" height="56" rx="8" fill="var(--node)" stroke="var(--nodeLine)"/><text x="340" y="36" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="var(--ink)">第一步：展示资格（哪些挂牌能进入排序）</text><text x="340" y="56" text-anchor="middle" dominant-baseline="central" font-size="12.5" fill="var(--mute)">限制与封禁、超单笔上限、待补缴、多手账号停售的挂牌不展示</text></a>
+<line x1="148" y1="72" x2="148" y2="102" stroke="var(--line)" stroke-width="1.3" marker-end="url(#ar3)"/><line x1="340" y1="72" x2="340" y2="102" stroke="var(--line)" stroke-width="1.3" marker-end="url(#ar3)"/><line x1="532" y1="72" x2="532" y2="102" stroke="var(--line)" stroke-width="1.3" marker-end="url(#ar3)"/>
+<text x="60" y="92" font-size="12.5" fill="var(--mute)" dominant-baseline="central">第二步</text>
+<a href="#st4"><rect x="60" y="106" width="176" height="104" rx="8" fill="var(--good)" stroke="var(--goodLine)"/><text x="148" y="126" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="var(--goodInk)">游戏金币、物品、礼品卡</text><text x="148" y="150" text-anchor="middle" dominant-baseline="central" font-size="12.5" fill="var(--goodInk)">排序分 = 档位系数 ×</text><text x="148" y="168" text-anchor="middle" dominant-baseline="central" font-size="12.5" fill="var(--goodInk)">（价格 60% + 速度 25%</text><text x="148" y="186" text-anchor="middle" dominant-baseline="central" font-size="12.5" fill="var(--goodInk)">+ 服务分 15%）</text></a>
+<a href="#st5"><rect x="252" y="106" width="176" height="104" rx="8" fill="var(--good)" stroke="var(--goodLine)"/><text x="340" y="126" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="var(--goodInk)">游戏账号</text><text x="340" y="150" text-anchor="middle" dominant-baseline="central" font-size="12.5" fill="var(--goodInk)">① 来源等级</text><text x="340" y="168" text-anchor="middle" dominant-baseline="central" font-size="12.5" fill="var(--goodInk)">② 卖家档位</text><text x="340" y="186" text-anchor="middle" dominant-baseline="central" font-size="12.5" fill="var(--goodInk)">③ 相关性与新近度</text></a>
+<a href="#st6"><rect x="444" y="106" width="176" height="104" rx="8" fill="var(--good)" stroke="var(--goodLine)"/><text x="532" y="126" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="var(--goodInk)">游戏代练、陪练</text><text x="532" y="159" text-anchor="middle" dominant-baseline="central" font-size="12.5" fill="var(--goodInk)">① 卖家档位</text><text x="532" y="177" text-anchor="middle" dominant-baseline="central" font-size="12.5" fill="var(--goodInk)">② 相关性与新近度</text></a>
+<line x1="148" y1="210" x2="148" y2="240" stroke="var(--line)" stroke-width="1.3" marker-end="url(#ar3)"/><line x1="340" y1="210" x2="340" y2="240" stroke="var(--line)" stroke-width="1.3" marker-end="url(#ar3)"/><line x1="532" y1="210" x2="532" y2="240" stroke="var(--line)" stroke-width="1.3" marker-end="url(#ar3)"/>
+<rect x="60" y="244" width="560" height="56" rx="8" fill="var(--node)" stroke="var(--nodeLine)"/><text x="340" y="264" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="var(--ink)">第三步：位置规则</text><text x="340" y="284" text-anchor="middle" dominant-baseline="central" font-size="12.5" fill="var(--mute)">默认购买位只给优选与标准卖家；新手保留位为每页第 4、9 位（仅标准品）</text>
+</svg></div>
+</div></div>
+<main class="band"><div class="doc">
+<p>依据：《卖家管理规则 · 可执行规格 V1》（03）第 6 节、《账号交易卖家管理规则 · 可执行规格 V1》（05）第 6.3 节、《卖家等级体系 · 完整设计 V1》（06）第 1.1 节、《卖家档位体系 · 完整定义 V1》（07，2026-11-30 修订）第 7 节、《卖家管理规则体系方案》（02）第 3 节；现行规则对照《IGV C2C 商品 Best Match 排序规则（内部版）》。冲突处以编号大的文件为准。数值均为 V1 初始值。</p>
+<p>本页每条规则标注来源性质：<span class="tg ok">明确</span> 老板原文写明；<span class="tg">推导</span> 可由原文合理推出；<span class="tg q">待确认</span> 原文未写，需老板确认。</p>
+
+<h2 id="st0">〇、排序在整套规则里的位置</h2>
+<div class="tw"><table><thead><tr><th>体系</th><th>对排序起什么作用</th><th>性质</th></tr></thead><tbody>
+<tr><td>档位</td><td>决定挂牌是否展示（限制、封禁不展示）；决定排序折扣（档位系数）或分组先后；决定能否占默认购买位</td><td><span class="tg ok">明确</span></td></tr>
+<tr><td>段位（等级）</td><td>不参与排序。段位只决定额度，间接通过单笔上限影响挂牌是否展示</td><td><span class="tg ok">明确</span></td></tr>
+<tr><td>来源等级</td><td>仅游戏账号：排序的第一个键，排在档位之前</td><td><span class="tg ok">明确</span></td></tr>
+<tr><td>资金规则</td><td>保证金不足进入资金类限制，全部品类不展示；挂牌价超过单笔上限、或新增挂牌待补缴保证金的，该挂牌不展示</td><td><span class="tg ok">明确</span></td></tr>
+</tbody></table></div>
+
+<h2 id="st1">一、设计逻辑</h2>
+<p>排序的目标是把买家期望价值最高的商品放在最前面。</p>
+<div class="f">买家期望价值 = 成功概率 × 货的价值 − 价格 − 等待成本</div>
+<p>拆开就是：先保证成功概率，再比价格和速度。由此得到五条设计原则。</p>
+<div class="tw"><table><thead><tr><th>原则</th><th>含义</th><th>在规则里的体现</th><th>出处</th></tr></thead><tbody>
+<tr><td>安全是门槛，不是加分项</td><td>一笔被夺回的账号订单，再快再便宜对买家也是负值，所以安全问题不进入加权平均</td><td>限制、封禁卖家不展示；账号先按来源等级分组</td><td>02 第 1.3 节</td></tr>
+<tr><td>价格只在可靠程度相近的卖家之间起决定作用</td><td>否则低价会变成欺诈者买流量的工具</td><td>档位系数整体乘在排序分上：标准卖家括号内得分要比优选高约 11%、观察卖家要高约 43%，才能排到优选前面</td><td>03 第 6.1 节</td></tr>
+<tr><td>流量看当前表现，额度看累计信用</td><td>预测下一单是否顺利，最有用的是卖家最近的表现；让累计等级决定排序，老卖家会永远在前</td><td>排序只用档位（近 90 天），段位不参与排序</td><td>06 第 1.1 节</td></tr>
+<tr><td>用实际表现，不用卖家承诺</td><td>避免卖家虚报承诺时效</td><td>速度项用近 90 天实际交付时长中位数</td><td>02 第 2.2 节</td></tr>
+<tr><td>给新卖家留出拿到第一单的位置</td><td>热门游戏里卖家太少是根本约束；纯按历史表现排序，新卖家永远拿不到第一单</td><td>新手保留位；合格卖家充足时自动取消</td><td>02 第 3.4 节、03 第 6.1 节</td></tr>
+</tbody></table></div>
+<p>账号排序把来源等级放在档位之前，原因是来源等级描述的是这件货本身的风险，而买账号的买家最在乎的就是这一点（05 第 6.3 节）。</p>
+
+<h2 id="st2">二、与现行 Best Match 排序的对照</h2>
+<div class="tw"><table><thead><tr><th>维度</th><th>现行 Best Match</th><th>新规则</th></tr></thead><tbody>
+<tr><td>品类划分</td><td>账号、物品等一套；金币一套</td><td>游戏金币、物品、礼品卡一套；游戏账号一套；代练、陪练一套</td></tr>
+<tr><td>账号、物品怎么排</td><td>每个商品算排序积分，从高到低。24 个可配置因子，按业务配权重，合计 100%；共 14 套配置（通用 1 套、物品 2 套、账号 11 套）</td><td>物品：统一公式。账号：来源等级、档位、相关性与新近度三级排序键</td></tr>
+<tr><td>金币怎么排</td><td>默认按价格从低到高；配置了接单等级规则的 8 个业务，另按接单量决定是否展示</td><td>统一公式：档位系数 ×（价格 60% + 速度 25% + 服务分 15%）</td></tr>
+<tr><td>卖家可靠程度怎么进入排序</td><td>作为权重因子之一。“卖家等级分数”在账号业务里权重 10%–35%</td><td>作为门槛和整体折扣：不合格不展示，合格的按档位系数打折</td></tr>
+<tr><td>卖家等级</td><td>参与排序（累计订单分）</td><td>不参与排序</td></tr>
+<tr><td>默认购买位</td><td>无此规则</td><td>优选与标准卖家中排序分最高者</td></tr>
+<tr><td>新卖家</td><td>有“当月新卖家”因子，现有 14 套配置均未使用</td><td>新手保留位，每页第 4、9 位</td></tr>
+</tbody></table></div>
+<h4>现行 24 个因子在新规则中的去向</h4>
+<p>老板文件没有逐个因子说明去向，下表是按新规则的定义对应出来的。</p>
+<div class="tw"><table><thead><tr><th>现行因子</th><th>新规则中的对应</th><th>性质</th></tr></thead><tbody>
+<tr><td>价格</td><td>标准品的价格项，权重 60%</td><td><span class="tg ok">明确</span></td></tr>
+<tr><td>递送速度、近 30 天准时递送率</td><td>标准品的速度项（实际交付时长）；准时率进入服务分和档位</td><td><span class="tg">推导</span></td></tr>
+<tr><td>好评率、近 90 天好评率、近 90 天递送后退单率、近 90 天退款订单数、近 90 天订单争议率</td><td>差评率、卖家责任退款率、争议败诉数进入档位判定；差评率、退款率进入服务分</td><td><span class="tg">推导</span></td></tr>
+<tr><td>卖家等级分数、卖家星级分数、卖家总服务分</td><td>等级不参与排序；卖家层面的可靠程度改由档位表达</td><td><span class="tg ok">明确</span>（等级）；其余 <span class="tg q">待确认</span></td></tr>
+<tr><td>近 30 天 GMV、付款订单数、下单 UV、浏览量 UV、历史销售得分</td><td>新规则不使用规模类指标</td><td><span class="tg">推导</span></td></tr>
+<tr><td>真实性、是否包赔、质保周期</td><td>账号的来源等级承担“货本身风险”的表达；这三个因子是否保留未写</td><td><span class="tg q">待确认</span></td></tr>
+<tr><td>更新时间</td><td>账号、服务第三级排序键中的“新近度”</td><td><span class="tg">推导</span></td></tr>
+<tr><td>性价比、表现平均得分、稳定性得分、当月新卖家</td><td>未提及</td><td><span class="tg q">待确认</span></td></tr>
+</tbody></table></div>
+
+<h2 id="st3">三、第一步：哪些挂牌能进入排序</h2>
+<p>以下任一情形成立，挂牌不展示，也就不进入排序。</p>
+<div class="tw"><table><thead><tr><th>情形</th><th>作用范围</th><th>恢复条件</th><th>出处</th></tr></thead><tbody>
+<tr><td>卖家档位为限制（行为类）</td><td>发生的品类；确认虚假发货或站外交易触发的限制，范围待确认</td><td>限制期满转观察（14 天或 30 天）</td><td>07 第 7 节</td></tr>
+<tr><td>卖家档位为限制（资金类）</td><td>卖家全部品类</td><td>资金补足后下一次每日判定</td><td>07 第 2、5.5 节</td></tr>
+<tr><td>卖家档位为封禁</td><td>卖家全部品类，商品下架</td><td>只能申诉撤销</td><td>07 第 5.7 节</td></tr>
+<tr><td>库存不满足买家的购买量</td><td>标准品，该次查询</td><td>补充库存</td><td>03 第 6.1 节</td></tr>
+<tr><td>挂牌价超过卖家单笔上限</td><td>账号、代练、陪练的该挂牌</td><td>追加保证金或提升段位；后台提示追加到多少即可展示</td><td>03 第 6.2 节、05 第 6.1 节</td></tr>
+<tr><td>无溯源多手账号挂牌价超过 300 美元</td><td>该挂牌（过渡期后生效）</td><td>升级来源等级</td><td>05 第 1、8 节</td></tr>
+<tr><td>在售总额增加使保证金下限上升，尚未补缴</td><td>新挂的商品；已有挂牌不受影响</td><td>补缴保证金</td><td>03 第 5 节</td></tr>
+<tr><td>上游夺回率高于 8%（年内账号成交不少于 10 单）</td><td>该卖家全部多手账号隐藏并停止上新；一手托管账号照常</td><td>降回 8% 以下</td><td>07 第 4.1 节</td></tr>
+<tr><td>卖家连续 7 天未登录；单件商品连续 30 天未更新</td><td>现行商品管理规则，新规则保留</td><td>重新上架；接口调用计为登录，“确认在售”重新计时</td><td>03 第 8 节</td></tr>
+</tbody></table></div>
+<p>优选、标准、新手、观察四个档位的卖家都参与排序。观察档仍展示，只是排序靠后、不占默认购买位。档位怎么判定见<a href="#tier">档位规则</a>，单笔上限和保证金见<a href="#fund">资金规则</a>。</p>
+
+<h2 id="st40">四、第二步：按品类排出先后</h2>
+<p>通过第一步的挂牌，按所属品类用三套方法之一排序。</p>
+<div class="tw"><table><thead><tr><th>品类</th><th>方法</th><th>档位怎么起作用</th></tr></thead><tbody><tr><td>游戏金币、物品、礼品卡</td><td>每个卖家算一个排序分，从高到低</td><td>档位系数乘在排序分上，是折扣</td></tr><tr><td>游戏账号</td><td>依次比较来源等级、卖家档位、相关性与新近度</td><td>作为第二个排序键，把挂牌分组</td></tr><tr><td>游戏代练、陪练</td><td>依次比较卖家档位、相关性与新近度</td><td>作为第一个排序键，把挂牌分组</td></tr></tbody></table></div>
+<h3 id="st4">4.1 游戏金币、物品、礼品卡</h3>
+<p>同规格商品可以直接比较，买家要的是合格卖家里最便宜、最快的那个。</p>
+<h4>排序分</h4>
+<div class="f">排序分 = 档位系数 × (0.60 × 价格项 + 0.25 × 速度项 + 0.15 × 服务分 ÷ 100)</div>
+<div class="f">价格项 = 参与排序卖家中的最低价 ÷ 该卖家价格</div>
+<div class="f">速度项 = 1 − (该卖家近 90 天实际交付时长中位数 − 第 10 百分位) ÷ (第 90 百分位 − 第 10 百分位)，取值限制在 0 到 1</div>
+<div class="f">服务分 = 100 × (0.4 × 准时项 + 0.4 × 退款项 + 0.2 × 差评项)</div>
+<div class="f">准时项 = (准时率 − 80%) ÷ (99% − 80%)；退款项 = (10% − 卖家责任退款率) ÷ (10% − 1%)；差评项 = (5% − 差评率) ÷ 5%；均限制在 0 到 1</div>
+<ul>
+<li>服务分的三项比率使用小样本修正后的值，按完整的近 90 天计算，不受重置日影响。所以行为类限制期满的卖家回来后，档位可以恢复，但排序仍然靠后。</li>
+<li>速度项的第 10、第 90 百分位取自哪个范围（该商品的参与卖家、还是整个品类），原文未写。<span class="tg q">待确认</span></li>
+<li>实际交付时长 = 递送时间 − 可开始递送时间（03 第 1.1 节）。</li>
+</ul>
+<h4>档位系数</h4>
+<div class="tw"><table><thead><tr><th>档位</th><th>优选</th><th>标准</th><th>新手</th><th>新手未满 3 单</th><th>观察</th><th>限制、封禁</th></tr></thead><tbody>
+<tr><td>档位系数</td><td>1.00</td><td>0.90</td><td>0.80</td><td>0.60</td><td>0.70</td><td>不展示</td></tr>
+<tr><td>要排到优选卖家前面，括号内得分需高出</td><td>—</td><td>约 11%</td><td>25%</td><td>约 67%</td><td>约 43%</td><td>—</td></tr>
+</tbody></table></div>
+<div class="calc" id="st-calc">
+<h3 style="margin-top:0;border:0">排序计算器</h3>
+<p>填入同一商品下几个卖家的数据，按上面的公式算出排序分，并标出第三步的默认购买位。默认数据是老板在 03 第 6.1 节举的例子：A 优选、B 标准、C 观察，另加一个新手 D。</p>
+<div class="fg" style="max-width:520px;margin-bottom:12px">
+<label>交付时长第 10 百分位（分钟）<input id="sk-p10" type="number" min="0" value="8" inputmode="decimal"></label>
+<label>交付时长第 90 百分位（分钟）<input id="sk-p90" type="number" min="0" value="90" inputmode="decimal"></label>
+</div>
+<div class="tw"><table class="rk"><thead><tr><th>卖家</th><th>档位</th><th>价格</th><th>交付时长中位数（分钟）</th><th>准时率 %</th><th>卖家责任退款率 %</th><th>差评率 %</th></tr></thead><tbody id="sk-in"></tbody></table></div>
+<p class="note">准时率、退款率、差评率填小样本修正后的值。</p>
+<div class="tw"><table><thead><tr><th>排名</th><th>卖家</th><th>档位系数</th><th>价格项</th><th>速度项</th><th>服务分</th><th>排序分</th><th>位置</th></tr></thead><tbody id="sk-out"></tbody></table></div>
+<div class="box"><b>结果说明</b><span id="sk-why"></span></div>
+</div>
+
+<h3 id="st5">4.2 游戏账号</h3>
+<p>每个账号都不同，价格不可直接比较，买家最大的风险是安全。账号列表依次按三个键排序，前一个键相同才比较后一个。</p>
+<div class="tw"><table><thead><tr><th>顺序</th><th>排序键</th><th>先后</th><th>性质</th></tr></thead><tbody>
+<tr><td>1</td><td>来源等级（挂牌级）</td><td>一手托管 → 可溯源多手 → 无溯源多手</td><td><span class="tg ok">明确</span></td></tr>
+<tr><td>2</td><td>卖家档位（卖家 × 品类）</td><td>优选 → 标准与个人寄售 → 新手 → 观察</td><td><span class="tg ok">明确</span></td></tr>
+<tr><td>3</td><td>相关性与新近度</td><td>沿用现有逻辑。原文写“现有的相关性与新近度”，是否指现行 Best Match 排序积分未写明</td><td><span class="tg q">待确认</span></td></tr>
+</tbody></table></div>
+<h4>来源等级的认定</h4>
+<div class="tw"><table><thead><tr><th>来源等级</th><th>认定条件（须全部满足）</th><th>买家侧标识</th></tr></thead><tbody>
+<tr><td>一手托管</td><td>卖方是原始注册人并已实名；注册邮箱已改为平台托管邮箱，或原邮箱控制权已交平台；已签不夺回协议；经个人寄售或经平台收号进入</td><td>原主已验证，邮箱由平台托管</td></tr>
+<tr><td>可溯源多手</td><td>卖家交出原始注册邮箱的完整控制权；提供上一手的交易或交接记录</td><td>含原始邮箱</td></tr>
+<tr><td>无溯源多手</td><td>其余。未申报或核验不通过的一律归此</td><td>不含原始邮箱</td></tr>
+</tbody></table></div>
+<ul>
+<li>账号排序没有排序分：不使用服务分，档位也不是以系数的形式打折，而是作为第二个排序键把挂牌分组，组与组之间严格分先后。</li>
+<li>个人寄售卖家不评档，排序时按“标准”档参与；其账号都属于一手托管，在第一组。</li>
+<li>第一期的实际情况：一手托管要经个人寄售或经平台收号进入，这两项属于第二期。第一期账号列表实际只有可溯源多手、无溯源多手两组。<span class="tg">推导</span></li>
+<li>存量挂牌：公告日全部默认标为无溯源多手，卖家可在 30 天内提交原始邮箱升级为可溯源多手；买家侧来源标识在第 31 天开始显示（05 第 8 节）。来源等级从哪一天起用于排序，原文未写。<span class="tg q">待确认</span></li>
+<li>虚报来源等级按虚假发货处理。</li>
+</ul>
+
+<h4>档位在两类排序里的作用方式</h4>
+<div class="tw"><table><thead><tr><th></th><th>游戏金币、物品、礼品卡</th><th>游戏账号、代练、陪练</th></tr></thead><tbody>
+<tr><td>档位怎么起作用</td><td>档位系数乘在排序分上，是折扣</td><td>按档位分组，组与组之间有严格先后</td></tr>
+<tr><td>低档位能否排到高档位前面</td><td>能，只要价格、速度、服务分的优势足够大</td><td>不能。前一个排序键不同，后面的键再好也越不过去</td></tr>
+<tr><td>同档位内部怎么排</td><td>排序分已经排好</td><td>用下一个键（相关性与新近度）排</td></tr>
+</tbody></table></div>
+<p>账号列表先按来源等级分成三大组，每个大组内再按档位分成四小组，小组内才比相关性与新近度。所以观察档卖家的可溯源多手账号，仍排在优选卖家的无溯源多手账号之前。</p>
+
+<div class="calc" id="st-demo">
+<h3 style="margin-top:0;border:0">分组排序演示器</h3>
+<p>填几条挂牌的来源等级和卖家档位，看它们按排序键排出的先后，以及每条挂牌的位置由哪个键决定。同一小组内的先后由相关性与新近度决定，算法待确认，演示器只标出并列范围。</p>
+<div class="fg" style="max-width:300px;margin-bottom:12px">
+<label>品类<select id="sd-cat"><option value="acct">游戏账号</option><option value="svc">游戏代练、陪练</option></select></label>
+</div>
+<div class="tw"><table class="rk"><thead><tr><th>挂牌</th><th>来源等级</th><th>卖家档位</th></tr></thead><tbody id="sd-in"></tbody></table></div>
+<div class="tw"><table><thead><tr><th>位置</th><th>挂牌</th><th>第一键</th><th>第二键</th><th>位置由什么决定</th></tr></thead><tbody id="sd-out"></tbody></table></div>
+<div class="box"><b>结果说明</b><span id="sd-why"></span></div>
+</div>
+
+<h3 id="st6">4.3 游戏代练、陪练</h3>
+<p>代练、陪练没有来源等级，依次按两个键排序。</p>
+<div class="tw"><table><thead><tr><th>顺序</th><th>排序键</th><th>先后</th><th>性质</th></tr></thead><tbody>
+<tr><td>1</td><td>卖家档位</td><td>优选 → 标准 → 新手 → 观察</td><td><span class="tg ok">明确</span></td></tr>
+<tr><td>2</td><td>相关性与新近度</td><td>沿用现有逻辑</td><td><span class="tg q">待确认</span></td></tr>
+</tbody></table></div>
+<p>03 第 6.2 节的原文是“档位、是否托管轨道、现有的相关性与新近度”。“托管轨道”只对账号有意义，且在 05 中已改为来源等级，所以服务品类只剩档位和相关性两级。挂牌价超过卖家单笔上限的不展示。</p>
+<p>档位在这里同样是分组而不是打折：优选卖家的全部挂牌排在标准卖家的全部挂牌之前。把上方<a href="#st-demo">分组排序演示器</a>的品类切换为“游戏代练、陪练”可以查看。</p>
+
+<h2 id="st45">五、第三步：位置规则（仅游戏金币、物品、礼品卡）</h2>
+<p>排序分排出先后之后，还有两条规则决定具体位置：谁占默认购买位，以及是否给新手留位置。游戏账号、代练、陪练没有这一步。</p>
+<div class="tw"><table><thead><tr><th>位置</th><th>规则</th></tr></thead><tbody>
+<tr><td>默认购买位</td><td>优选与标准卖家中排序分最高者。新手、观察不可占</td></tr>
+<tr><td>卖家列表</td><td>按排序分从高到低</td></tr>
+<tr><td>新手保留位</td><td>该商品的优选加标准卖家少于 8 个时，每页第 4 位和第 9 位保留给新手卖家</td></tr>
+</tbody></table></div>
+<p>新手保留位的细则：</p>
+<ul>
+<li>多个新手竞争保留位时，完成单数少者优先。</li>
+<li>未满 3 单的新手只能占第 9 位。</li>
+<li>保留位只会把卖家往前放，不会让本来排得更靠前的新手后退。</li>
+<li>优选加标准卖家达到 8 个则不设保留位，新手按排序分自然参与。</li>
+<li>新手期出现卖家责任退款，保留位暂停，2 个工作日内人工复核后恢复或维持；暂停期间仍按排序分自然展示。</li>
+<li>新手期单笔上限 100 美元，所以保留位带来的最大单笔损失是可算的。</li>
+<li>校准规则：若入驻后前 10 单的卖家责任退款率比全体高出 5 个点以上，把“少于 8 个”收紧为“少于 5 个”（03 第 12.2 节）。</li>
+</ul>
+<p>新开的游戏或品类里没有优选卖家时，标准档递补默认购买位（02 第 3.4 节；03 的写法“优选与标准卖家中排序分最高者”已包含这一点）。两个卖家排序分完全相同时如何排先后，见第八节。</p>
+
+<h2 id="st7">六、档位变化如何传导到排序</h2>
+<div class="tw"><table><thead><tr><th>事件</th><th>对排序的影响</th><th>何时生效</th></tr></thead><tbody>
+<tr><td>每日判定</td><td>UTC 02:00 计算档位，02:30 按档位表更新商品展示与排序系数</td><td>每日</td></tr>
+<tr><td>优选跌破保持线</td><td>档位系数 1.00 → 0.90；账号、服务退到第二组</td><td>当日</td></tr>
+<tr><td>进入观察</td><td>档位系数 0.70；不可占默认购买位；账号、服务排到最后一组</td><td>当日</td></tr>
+<tr><td>进入限制</td><td>商品隐藏</td><td>当日</td></tr>
+<tr><td>观察恢复</td><td>回到标准或新手的系数</td><td>连续 7 天高于观察；限制期满转来的另须自重置日起满 14 天</td></tr>
+<tr><td>标准进入优选</td><td>档位系数 0.90 → 1.00</td><td>连续 7 天满足进入线的第 7 天</td></tr>
+<tr><td>新手毕业</td><td>档位系数 0.80 → 0.90；可占默认购买位；不再占保留位</td><td>累计 10 单且入驻 14 天后的下一次判定</td></tr>
+</tbody></table></div>
+
+<h2 id="st8">七、上线顺序与验证</h2>
+<div class="tw"><table><thead><tr><th>阶段</th><th>内容</th><th>通过标准</th></tr></thead><tbody>
+<tr><td>排序试点</td><td>Dofus 金币页，一半流量使用新排序</td><td>两周后对比退款率、交付时长、成交价、转化率</td></tr>
+<tr><td>标准品全量</td><td>游戏金币、物品、礼品卡全部使用新排序</td><td>试点四项指标无一变差</td></tr>
+<tr><td>账号与服务</td><td>单笔上限、准备金、账号排序</td><td>—</td></tr>
+</tbody></table></div>
+<p>03 第 11 节给的时间是第 6 周试点、第 8 周标准品全量、第 10 周账号与服务。影子运行阶段有一项与排序直接相关的检查：各主要品类中优选卖家的订单占比应在 30%–60% 之间，否则按固定步骤调整优选阈值（03 第 12.1 节）。</p>
+
+<h2 id="st9">八、规则没写明的地方</h2>
+<ul>
+<li><b>新排序与现行 Best Match 是替换还是叠加。</b>现行 14 套权重配置、24 个因子在新规则生效后是否全部停用，原文没有交代。账号第三级排序键“现有的相关性与新近度”若指现行排序积分，其中的“卖家等级分数”因子应换成什么数据，也未写。</li>
+<li><b>金币的接单等级规则是否保留。</b>现行 8 个金币业务按 Lv.0–Lv.5 控制同时接单数、每日接单上限和关闭曝光，与档位的展示规则重叠，01–08 号文件都没有提到。</li>
+<li><b>排序分相同时的先后。</b>03 第 6.4 节写“累计成交高者在前”，但第 6.4 节整体已被 06 取代，06 只写“等级不参与排序”，这条并列规则是否保留不明。</li>
+<li><b>“游戏物品”是否全部适用标准品公式。</b>02 写的是“可比道具”，03 写的是“道具”。不可比的物品（每件不同）用价格项比较是否合理，未说明。</li>
+<li><b>游戏充值的归属。</b>规则只有游戏币、道具、礼品卡、账号、服务五个品类，充值按哪套排序未写。</li>
+<li><b>速度项百分位的取数范围</b>，以及卖家近 90 天没有成交、没有交付时长数据时速度项取多少。</li>
+<li><b>来源等级从哪一天起用于排序</b>：公告日全部挂牌默认无溯源，30 天内陆续升级，期间是否已按来源分组。</li>
+<li><b>行为类限制的作用范围</b>：确认虚假发货或站外交易引起的限制，是只隐藏发生的品类还是全部品类。</li>
+</ul>
+</div></main>
+</section>
+
+
+<script>
+{
+const map={tier:'tab-tier',level:'tab-level',fund:'tab-fund',sort:'tab-sort'};
+const show=n=>{if(!map[n])n='tier';for(const k in map){const on=k===n;document.getElementById(map[k]).hidden=!on;document.getElementById('tb-'+k).setAttribute('aria-selected',on)}};
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{const n=b.id.slice(3);if(location.hash!=='#'+n)location.hash=n;else show(n);window.scrollTo(0,0)}));
+document.querySelector('.tabs').addEventListener('keydown',e=>{const bs=[...document.querySelectorAll('.tabs button')],i=bs.indexOf(document.activeElement);if(i<0)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const j=(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length;bs[j].focus();bs[j].click()}});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=(a.getAttribute('href')||'').slice(1);if(map[id])return;const el=document.getElementById(id);if(!el)return;e.preventDefault();const p=el.closest('.tabp');if(p){const n=Object.keys(map).find(k=>map[k]===p.id);if(location.hash!=='#'+n)history.replaceState(null,'','#'+n);show(n)}el.scrollIntoView({behavior:'smooth',block:'start'})});
+}
+
+{
+const $=i=>document.getElementById(i);
+const pct=v=>(v*100).toFixed(1)+'%';
+const num=(i,d=0)=>{const v=parseFloat($(i).value);return isFinite(v)?v:d};
+const P={
+ a:{name:'优质金币',grp:'coin',days:400,cum:2000,N:400,late:4,ref:4,bad:2,dl:0,to:0,ev:'none',fsPrior:0,fraud:0,invFS:0,invRe:0,brush:0,ua:0,um:0,dep:'0',bal:200,neg:0,prev:'优选',remain:0,pref:0,obs:0,reset:'',lim:0},
+ b:{name:'标准金币',grp:'coin',days:200,cum:500,N:120,late:7,ref:5,bad:2,dl:0,to:0,ev:'none',fsPrior:0,fraud:0,invFS:0,invRe:0,brush:0,ua:0,um:0,dep:'0',bal:50,neg:0,prev:'标准',remain:0,pref:0,obs:0,reset:'',lim:0},
+ c:{name:'常晚发',grp:'coin',days:300,cum:600,N:90,late:14,ref:7,bad:3,dl:1,to:0,ev:'none',fsPrior:0,fraud:0,invFS:0,invRe:0,brush:0,ua:0,um:0,dep:'0',bal:30,neg:0,prev:'标准',remain:0,pref:0,obs:0,reset:'',lim:0},
+ d:{name:'高退款',grp:'coin',days:150,cum:200,N:60,late:17,ref:12,bad:4,dl:1,to:1,ev:'none',fsPrior:0,fraud:0,invFS:0,invRe:0,brush:0,ua:0,um:0,dep:'0',bal:20,neg:0,prev:'观察',remain:0,pref:0,obs:0,reset:'',lim:0},
+ f:{name:'新手 2 单 1 退款',grp:'coin',days:8,cum:2,N:2,late:0,ref:1,bad:0,dl:0,to:0,ev:'none',fsPrior:0,fraud:0,invFS:0,invRe:0,brush:0,ua:0,um:0,dep:'0',bal:0,neg:0,prev:'新手',remain:0,pref:0,obs:0,reset:'',lim:0},
+ g:{name:'优质账号，达标第 7 天',grp:'acct',days:120,cum:40,N:25,late:0,ref:0,bad:0,dl:0,to:0,ev:'none',fsPrior:0,fraud:0,invFS:0,invRe:0,brush:0,ua:0,um:30,dep:'0',bal:100,neg:0,prev:'标准',remain:0,pref:6,obs:0,reset:'',lim:0},
+ m:{name:'上游夺回多',grp:'acct',days:200,cum:30,N:20,late:1,ref:0,bad:0,dl:0,to:0,ev:'none',fsPrior:0,fraud:0,invFS:0,invRe:0,brush:0,ua:2,um:20,dep:'0',bal:50,neg:0,prev:'标准',remain:0,pref:0,obs:0,reset:'',lim:0},
+ i:{name:'本人夺回',grp:'acct',days:100,cum:12,N:12,late:0,ref:0,bad:0,dl:0,to:0,ev:'self',fsPrior:0,fraud:0,invFS:0,invRe:0,brush:0,ua:0,um:12,dep:'0',bal:300,neg:0,prev:'标准',remain:0,pref:0,obs:0,reset:'',lim:0},
+ j:{name:'负余额 20 天',grp:'coin',days:300,cum:400,N:100,late:3,ref:2,bad:1,dl:0,to:0,ev:'none',fsPrior:0,fraud:0,invFS:0,invRe:0,brush:0,ua:0,um:0,dep:'0',bal:-80,neg:20,prev:'标准',remain:0,pref:0,obs:0,reset:'',lim:0},
+ r:{name:'限制期满第一天',grp:'coin',days:200,cum:300,N:0,late:0,ref:0,bad:0,dl:0,to:0,ev:'none',fsPrior:0,fraud:0,invFS:0,invRe:0,brush:0,ua:0,um:0,dep:'0',bal:10,neg:0,prev:'限制（行为类）',remain:0,pref:0,obs:0,reset:'',lim:1},
+ o:{name:'观察恢复第 7 天',grp:'coin',days:300,cum:500,N:40,late:2,ref:1,bad:0,dl:0,to:0,ev:'none',fsPrior:0,fraud:0,invFS:0,invRe:0,brush:0,ua:0,um:0,dep:'0',bal:30,neg:0,prev:'观察',remain:0,pref:0,obs:6,reset:'20',lim:1}
+};
+const ids=['grp','days','cum','N','late','ref','bad','dl','to','avgLate','avgRef','avgBad','ev','fsPrior','fraud','invFS','invRe','brush','ua','um','dep','bal','neg','prev','remain','pref','obs','reset','lim'];
+$('presets').innerHTML=Object.entries(P).map(([k,v])=>'<button type="button" data-p="'+k+'">'+v.name+'</button>').join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=P[b.dataset.p];for(const k in p)if(k!=='name'&&$('c-'+k))$('c-'+k).value=p[k];document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('on',x===b));run()});
+const bad=t=>['封禁','限制（行为类）','限制（资金类）','观察'].includes(t);
+function run(){
+ const g=$('c-grp').value,acct=g==='acct',coin=g==='coin';
+ $('c-ua').disabled=!acct;$('c-um').disabled=!acct;
+ const prev=$('c-prev').value;$('c-remain').disabled=prev!=='限制（行为类）';
+ const N=Math.max(0,num('c-N')),days=num('c-days'),cum=num('c-cum');
+ const corr=(x,p)=>(Math.max(0,x)+20*p)/(N+20);
+ const rLate=corr(num('c-late'),num('c-avgLate')/100),ontime=1-rLate,ref=corr(num('c-ref'),num('c-avgRef')/100),bd=corr(num('c-bad'),num('c-avgBad')/100);
+ const dl=num('c-dl'),to=num('c-to'),ev=$('c-ev').value,fsPrior=num('c-fsPrior'),fraud=num('c-fraud'),invFS=num('c-invFS'),invRe=num('c-invRe'),brush=num('c-brush');
+ const a=num('c-ua'),m=num('c-um'),u=(a+0.4)/(m+20),uOn=acct&&m>=10;
+ const depShort=$('c-dep').value==='1',bal=num('c-bal'),neg=num('c-neg');
+ const newFS=ev==='fake'||ev==='off',fsTot=fsPrior+(newFS?1:0);
+ const hold=prev==='优选';
+ const C={
+  F1:ev==='self',F2:ev==='upunpaid',F3:newFS&&fsTot>=2,F4:brush>=5&&brush/(N+brush)>.3,
+  R1:depShort,R2:bal<-50,R3:neg>14,R4:N>=10&&ontime<.8,R5:N>=10&&ref>.12,R6:dl>=3,R7:to>=3,R8:newFS&&fsTot===1,
+  W1:N>=5&&ontime<.9,W2:N>=5&&ref>.06,W3:N>=5&&bd>.05,W4:dl===2,W5:uOn&&u>.04,W6:invFS>=1,W7:invRe>=3,
+  N1:cum<10||days<14
+ };
+ const fr=fraud+(['fake','off','self','upunpaid'].includes(ev)?1:0);
+ const PP={P1:N>=(coin?(hold?15:30):(hold?5:10)),P2:ontime>=(hold?.94:.95),P3:ref<=(hold?.04:.03),P4:bd<=(hold?.03:.02),P5:dl<=1,P6:!acct||m<10||u<=.02,P7:days>=30,P8:fr===0,P9:num('c-lim')===0,P10:!depShort};
+ const on=ks=>ks.filter(k=>C[k]);
+ const F=on(['F1','F2','F3','F4']),R=on(['R1','R2','R3','R4','R5','R6','R7','R8']),W=on(['W1','W2','W3','W4','W5','W6','W7']);
+ const Rb=R.filter(k=>k!=='R1'&&k!=='R2'&&k!=='R3');
+ let J,hit=[];
+ if(F.length){J='封禁';hit=F}else if(R.length){J=Rb.length?'限制（行为类）':'限制（资金类）';hit=R}else if(W.length){J='观察';hit=W}else if(C.N1){J='新手';hit=['N1']}else if(Object.values(PP).every(Boolean)){J='优选';hit=Object.keys(PP)}else{J='标准'}
+ const funds=C.R1||C.R2||C.R3,lim=num('c-lim'),resetTxt=$('c-reset').value.trim(),reset=resetTxt===''?null:num('c-reset');
+ let fin,why;
+ if(prev==='封禁'){fin='封禁';why='上日为封禁：不自动变化，只能通过申诉撤销。'}
+ else if(J==='封禁'){fin='封禁';why='当日判定为封禁，当日生效。'}
+ else if(prev==='限制（行为类）'&&num('c-remain')>0){fin='限制（行为类）';why='行为类限制未到期满日，期间不看当日判定，还剩 '+num('c-remain')+' 天。'}
+ else if(prev==='限制（行为类）'){fin=funds?'限制（资金类）':'观察';why=funds?'今天是行为类限制期满日，但资金标志成立，转为资金类限制。':'今天是行为类限制期满日：转为观察，重置日设为今天，此后至少观察 14 天。'}
+ else if(J==='限制（行为类）'){const c=lim+1;if(c>=3){fin='封禁';why='进入行为类限制，这是 180 天内第 '+c+' 次，封禁。'}else{fin='限制（行为类）';why='进入行为类限制，180 天内第 '+c+' 次，限制期 '+(c===1?14:30)+' 天，期间商品隐藏、不可上新。'}}
+ else if(J==='限制（资金类）'){fin='限制（资金类）';why='资金标志成立，进入资金类限制；补足后下一次判定恢复。'}
+ else if(prev==='限制（资金类）'){fin=J;why='资金已补足，恢复为当日判定。'}
+ else if(J==='观察'){fin='观察';why=prev==='观察'?'仍命中观察条件，观察恢复连续天数清零。':'当日判定比上日差，当日改为观察。'}
+ else if(prev==='观察'){const c=num('c-obs')+1,ok=reset===null||reset>=14;if(c>=7&&ok){fin=J==='新手'?'新手':'标准';why='连续 '+c+' 天高于观察'+(reset===null?'':'，且距重置日已满 14 天')+'，恢复为'+fin+(J==='优选'?'（不能直接回到优选）':'')+'。'}else{fin='观察';why='已连续 '+c+' 天高于观察'+(c>=7?'，但距重置日不足 14 天':'，需满 7 天')+'。'}}
+ else if(prev==='新手'){fin=J==='新手'?'新手':'标准';why=J==='新手'?'仍在新手期。':'已满新手毕业条件，改为标准'+(J==='优选'?'；不能直接从新手到优选，下一天起开始累计优选连续天数':'')+'。'}
+ else if(prev==='标准'){if(J==='优选'){const c=num('c-pref')+1;fin=c>=7?'优选':'标准';why=c>=7?'当日判定连续 7 天为优选，今天改为优选。':'当日判定为优选，已连续 '+c+' 天，满 7 天才改为优选。'}else{fin=J;why=J==='标准'?'保持标准。':'当日改为'+J+'。'}}
+ else if(prev==='优选'){fin=J;why=J==='优选'?'按保持线仍满足优选，保持优选。':'跌破保持线或硬条件失效，当日改为'+J+'。'}
+ else{fin=J;why=''}
+ const put=(id,t)=>{$(id).textContent=t;$(id).parentElement.className='tier '+(bad(t)?'b':'g')};
+ put('o-j',J);put('o-f',fin);$('o-why').textContent=why;
+ const all=Object.keys(C).filter(k=>C[k]);
+ $('o-hit').innerHTML=(all.length?all.map(k=>'<span class="chip'+(k==='N1'?' ok':'')+'">'+k+'</span>').join(''):'<span class="note">没有封禁、限制、观察或新手条件成立</span>');
+ $('o-p').innerHTML=Object.entries(PP).map(([k,v])=>'<span class="chip'+(v?' ok':'')+'">'+k+(v?' ✓':' ✗')+'</span>').join('');
+ $('o-pl').textContent=hold?'上日为优选，P1–P4 按保持线':'按进入线';
+ const rows=[['N（窗口订单数）',String(N)],['修正后准时率',pct(ontime)],['修正后卖家责任退款率',pct(ref)],['修正后差评率',pct(bd)],['争议败诉数',String(dl)],['退款超时未处理数',String(to)]];
+ if(acct)rows.push(['上游夺回率 u',uOn?pct(u):pct(u)+'（m < 10，不参与判定）']);
+ $('o-m').innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
+ $('o-flag').textContent=uOn&&u>.08?'另加“多手账号停售”标记：多手账号全部隐藏并停止上新。':'';
+}
+document.querySelectorAll('#calc input,#calc select').forEach(e=>e.addEventListener('input',run));
+document.querySelector('#presets button[data-p="c"]').click();
+}
+
+
+{
+const R={Bronze:.10,Silver:.10,Gold:.08,Platinum:.06,Diamond:.05,Legend:.05},M={Bronze:2,Silver:2,Gold:3,Platinum:4,Diamond:5,Legend:5},C={Bronze:500,Silver:500,Gold:1000,Platinum:2000,Diamond:3000,Legend:5000};
+const $=i=>document.getElementById(i);
+const f=n=>'$'+Math.round(n).toLocaleString('en-US');
+const P={d0:0,d1:5,dw:24,d90:55,d180:100};
+const ax=[['付款交付',P.d0,'s',''],['验号期满',P.d1,'','lo'],['质保期满',P.dw,'',''],['第 90 天',P.d90,'',''],['第 180 天',P.d180,'e','']];
+$('axis').innerHTML=ax.map(a=>'<span class="'+a[2]+' '+a[3]+'" style="left:'+a[1]+'%">'+a[0]+'</span>').join('');
+const seg=(c,a,b,t)=>'<div class="seg '+c+'" style="left:'+a+'%;width:'+(b-a)+'%">'+t+'</div>';
+const rows=[
+['专业卖家','可溯源多手',[[seg('h',P.d0,P.dw,'全额冻结'),seg('r',P.dw,P.d180,'92% 进入可提余额')],[seg('h',P.d0,P.dw,''),seg('h',P.dw,P.d180,'8% 准备金，满 180 天释放')]]],
+['专业卖家','无溯源多手',[[seg('h',P.d0,P.dw,'全额冻结'),seg('r',P.dw,P.d180,'80% 进入可提余额')],[seg('h',P.d0,P.dw,''),seg('h',P.dw,P.d180,'20% 准备金，满 180 天释放')]]],
+['专业卖家','一手托管',[[seg('h',P.d0,P.dw,'结算节点未写明'),seg('r',P.dw,P.d180,'准备金 0，全额进入可提余额')]]],
+['个人寄售','不收保证金',[[seg('h',P.d0,P.d1,''),seg('r',P.d1,P.d180,'50% 验号期满到手')],[seg('h',P.d0,P.d90,'30% 押到第 90 天'),seg('r',P.d90,P.d180,'到手')],[seg('h',P.d0,P.d180,'20% 押到第 180 天')]]],
+['个人卖给收号商','原主的收购款',[[seg('r',P.d0,P.d180,'70% 当即到手')],[seg('h',P.d0,P.d180,'30% 留存到第 180 天')]]]
+];
+$('rows').innerHTML=rows.map(r=>'<div class="row"><div class="who"><b>'+r[0]+'</b><small>'+r[1]+'</small></div><div class="bars">'+r[2].map(l=>'<div class="lane">'+l.join('')+'</div>').join('')+'</div></div>').join('');
+const cases=[
+['新手专业卖家，在售 2,000；订单 80（单笔上限 100）','400','100','8','160','质保期满 72；第 181 天 8'],
+['标准档 Silver，在售 5,000','500','500','40','800','质保期满 360；第 181 天 40'],
+['标准档 Gold，在售 20,000','1,600','1,000','32','800','质保期满 368；第 181 天 32'],
+['优选档 Diamond，在售 100,000','3,000','3,000','20','800','质保期满 380；第 181 天 20'],
+['Gold 卖家掉入观察档，在售 20,000','2,000','500','40','800','质保期满 360；第 181 天 40；USDT 每日 500、每月 2,000'],
+['Gold 卖无溯源多手，订单 250','1,600','300','50','500','质保期满 200；第 181 天 50'],
+['Gold 卖一手托管','1,600','2,000','0','800','准备金为 0；结算节点规则未写明'],
+['个人寄售，订单 400','0','2,000','不适用','停止放款','验号期满 200；第 90 天 120；第 180 天 80'],
+['个人卖给收号商，收购价 400','0','—','不适用','不冻结','当即 280；第 180 天 120']
+];
+$('cases-body').innerHTML=cases.map(c=>'<tr><td>'+c[0]+'</td><td class="n">'+c[1]+'</td><td class="n">'+c[2]+'</td><td class="n">'+c[3]+'</td><td class="n">'+c[4]+'</td><td>'+c[5]+'</td></tr>').join('');
+const set=(o,v,n)=>{$(o).textContent=v;$('n'+o.slice(1)).textContent=n};
+function calc(){
+const type=$('type').value,tier=$('tier').value,band=$('band').value,src=$('src').value;
+const num=(i,d)=>{const v=parseFloat($(i).value);return isFinite(v)&&v>=0?v:d};
+const list=num('list',0),res=num('res',0),ord=num('ord',0),war=Math.round(num('war',30));
+['tier','band','src','list','res','war'].forEach(i=>$(i).disabled=type!=='pro');
+const pay=$('pay');
+if(type==='cons'){set('o1','$0','个人寄售不收保证金');set('o2','$2,000','建议价上下 20% 内定价');set('o3',f(ord*.5),'50% 分两期押着');set('o4','停止放款','本人夺回则未放部分全用于退款');
+pay.innerHTML='<div>验号期满（第 1 天）：到手 '+f(ord*.5)+'</div><div>第 90 天：再到手 '+f(ord*.3)+'</div><div>第 180 天：再到手 '+f(ord*.2)+'</div>';return}
+if(type==='sell'){set('o1','$0','不收保证金');set('o2','—','价格由收号商出');set('o3',f(ord*.3),'30% 留存 180 天');set('o4','不冻结','被原主夺回时留存款转给收号商');
+pay.innerHTML='<div>成交当即：到手 '+f(ord*.7)+'</div><div>第 180 天：再到手 '+f(ord*.3)+'</div>';return}
+if(band==='限制'){['o1','o2','o3','o4'].forEach(o=>set(o,'—',''));pay.innerHTML='<div>限制档：商品隐藏，不可上新，提现转人工审核。资金类限制补足后次日恢复；行为类限制首次 14 天、第二次 30 天。</div>';return}
+const eff=(band==='优选'||band==='标准')?tier:'Bronze';
+let dep=Math.min(3000,Math.max(100,list*R[eff])),dn='在售 × '+Math.round(R[eff]*100)+'%（按 '+eff+'），最低 100、最高 3,000';
+if(band==='新手'&&list/5>dep){dep=list/5;dn='新手期在售总额不超过保证金 5 倍，取在售 ÷ 5'}
+set('o1',f(dep),dn);
+let lim=Math.max(100,Math.min((dep+res)*M[eff],C[eff])),ln='(保证金 + 准备金) × '+M[eff]+'，封顶 '+C[eff].toLocaleString('en-US');
+if(src==='f'){lim*=2;ln+='，一手托管再 × 2'}
+if(src==='u'&&lim>300){lim=300;ln='无溯源多手最高 300'}
+if(band==='新手'){lim=100;ln='新手期单笔上限 100'}
+set('o2',f(lim),ord>lim?'本单超过上限，挂牌不展示':ln);
+$('n2').className='d'+(ord>lim?' warn':'');
+const rate=src==='f'?0:src==='u'?.2:R[eff],rv=ord*rate;
+set('o3',f(rv),'准备金 '+Math.round(rate*100)+'%，满 180 天释放');
+set('o4',f(ord*2),'涉事订单金额 × 2，驳回当日释放');
+const usdt=(band==='新手'||band==='观察')?'<div>USDT、Volet 每日 500、每月 2,000 美元。</div>':'';
+pay.innerHTML='<div>质保期满（第 '+war+' 天）：到手 '+f(ord-rv)+(src==='f'?'（一手托管的结算节点规则未写明）':'')+'</div>'+(rv>0?'<div>确认收货后第 180 天（约第 181 天）：再到手准备金 '+f(rv)+'</div>':'')+usdt;
+}
+document.querySelectorAll('#fcalc select,#fcalc input').forEach(e=>e.addEventListener('input',calc));
+calc();
+}
+
+{
+const R={Bronze:.10,Silver:.10,Gold:.08,Platinum:.06,Diamond:.05,Legend:.05},D={Bronze:1,Silver:1,Gold:.8,Platinum:.6,Diamond:.5,Legend:.5};
+const $=i=>document.getElementById(i),f=n=>'$'+Math.round(n).toLocaleString('en-US');
+const prop=(l,r)=>Math.min(3000,Math.max(100,l*r));
+const name={acct:'游戏账号',boost:'游戏代练',play:'游戏陪练',coin:'游戏金币',item:'游戏物品',topup:'游戏充值',gift:'游戏礼品卡'};
+function dc(){
+const cat=$('dc-cat').value,game=$('dc-game').value,tier=$('dc-tier').value,band=$('dc-band').value;
+const v=parseFloat($('dc-list').value),list=isFinite(v)&&v>=0?v:0;
+$('dc-game').disabled=cat!=='coin';
+const steps=[];
+const eff=(band==='优选'||band==='标准')?tier:'Bronze';
+steps.push('档位为'+band+'：'+(eff===tier&&(band==='优选'||band==='标准')?'按实际段位 '+tier+' 计算。':'按 Bronze 计算（实际段位 '+tier+' 保留）。'));
+let dep,why;
+if(['acct','boost','play'].includes(cat)){
+const raw=list*R[eff];dep=Math.min(3000,Math.max(100,raw));
+why=name[cat]+'：在售 × '+Math.round(R[eff]*100)+'%，最低 100、最高 3,000';
+steps.push('在售 '+f(list)+' × '+Math.round(R[eff]*100)+'% = '+f(raw)+(raw<100?'，低于 100，取 100':raw>3000?'，超过 3,000，取 3,000':'')+'。');
+}else{
+const base=cat==='gift'?10000:(cat==='coin'&&game==='fc'?1000:100);
+const raw=base*D[eff];dep=Math.max(100,raw);
+why=name[cat]+(cat==='coin'?(game==='fc'?' · FC 系列':' · 其他游戏'):'')+'：基础 '+f(base)+(D[eff]<1?' × '+Math.round(D[eff]*100)+'%':'')+'，最低 100';
+steps.push('基础金额 '+f(base)+(D[eff]<1?'，'+eff+' 按 '+Math.round(D[eff]*100)+'% 计 = '+f(raw)+(raw<100?'，低于 100，取 100':''):'，'+eff+' 无折扣')+'。');
+}
+if(band==='新手'){const m=list/5;steps.push('新手期在售不超过保证金 5 倍：在售 '+f(list)+' ÷ 5 = '+f(m)+(m>dep?'，高于上一步结果，取 '+f(m):'，低于上一步结果，不影响')+'。');if(m>dep){dep=m;why+='；新手期取在售 ÷ 5'}}
+if(band==='限制')steps.push('限制档期间商品已隐藏、不可上新；补足保证金后次日恢复。');
+$('dc-out').textContent=f(dep);$('dc-why').textContent=why;
+steps.push('如同时经营其他品类：卖家实缴保证金取各品类下限中最高的一项，不相加。');
+$('dc-steps').innerHTML=steps.map(t=>'<div>'+t+'</div>').join('');
+}
+document.querySelectorAll('#deposit select,#deposit input').forEach(e=>e.addEventListener('input',dc));
+dc();
+}
+
+{
+const R={Bronze:.10,Silver:.10,Gold:.08,Platinum:.06,Diamond:.05,Legend:.05},M={Bronze:2,Silver:2,Gold:3,Platinum:4,Diamond:5,Legend:5},C={Bronze:500,Silver:500,Gold:1000,Platinum:2000,Diamond:3000,Legend:5000};
+const $=i=>document.getElementById(i),f=n=>'$'+Math.round(n).toLocaleString('en-US');
+const num=(i,d)=>{const v=parseFloat($(i).value);return isFinite(v)&&v>=0?v:d};
+function lc(){
+const type=$('lc-type').value,cat=$('lc-cat').value,tier=$('lc-tier').value,band=$('lc-band').value,src=$('lc-src').value;
+const dep=num('lc-dep',0),res=num('lc-res',0),price=num('lc-price',0);
+const svc=['acct','boost','play'].includes(cat);
+['lc-cat','lc-tier','lc-band','lc-dep','lc-res'].forEach(i=>$(i).disabled=type!=='pro');
+$('lc-src').disabled=type!=='pro'||cat!=='acct';
+const st=[];let lim=null,why='';
+if(type==='cons'){lim=2000;why='个人寄售：建议价上下 20% 内，单价不超过 2,000';st.push('个人寄售卖家不按可扣资金计算上限。')}
+else if(band==='限制'){why='限制档商品不展示';st.push('限制档：商品隐藏、不可上新。')}
+else if(!svc){if(band==='新手'){lim=100;why='新手档单笔上限 100'}else{why='该品类不设单笔上限'}st.push('游戏金币、物品、充值、礼品卡：新手档 100 美元，其他档位不设上限。')}
+else{
+const eff=(band==='优选'||band==='标准')?tier:'Bronze';
+const base=dep+res,raw=base*M[eff];
+st.push('档位为'+band+'：按'+(eff===tier&&(band==='优选'||band==='标准')?'实际段位 '+tier:' Bronze')+' 计算。');
+st.push('可扣资金 = 保证金 '+f(dep)+' + 准备金 '+f(res)+' = '+f(base)+'。');
+lim=Math.max(100,Math.min(raw,C[eff]));
+st.push(f(base)+' × '+M[eff]+' = '+f(raw)+(raw>C[eff]?'，超过封顶 '+f(C[eff])+'，取 '+f(C[eff]):raw<100?'，低于 100，取 100':'')+'。');
+why='(保证金 + 准备金) × '+M[eff]+'，封顶 '+C[eff].toLocaleString('en-US');
+if(cat==='acct'&&src==='f'){lim*=2;st.push('一手托管：× 2 = '+f(lim)+'。');why+='，一手托管 × 2'}
+if(cat==='acct'&&src==='u'&&lim>300){lim=300;st.push('无溯源多手：与 300 取低 = '+f(lim)+'。');why='无溯源多手最高 300'}
+if(band==='新手'){lim=100;st.push('新手档：单笔上限固定 100。');why='新手档单笔上限 100'}
+}
+$('lc-out').textContent=lim===null?(band==='限制'&&type==='pro'?'—':'不限'):f(lim);
+$('lc-why').textContent=why;
+if(lim!==null){const ok=price<=lim;st.push('挂牌价 '+f(price)+(ok?' 不超过上限，正常展示。':' 超过上限，挂牌不展示。'));
+if(!ok&&type==='pro'&&svc&&band!=='新手'&&!(cat==='acct'&&src==='u')){const eff=(band==='优选'||band==='标准')?tier:'Bronze';if(price<=C[eff]*(cat==='acct'&&src==='f'?2:1)){const need=Math.ceil(price/(cat==='acct'&&src==='f'?2:1)/M[eff]-res);st.push('保证金追加到 '+f(Math.max(need,dep))+' 即可展示。')}else st.push('挂牌价超过该段位封顶，追加保证金也无法展示。')}}
+$('lc-steps').innerHTML=st.map(t=>'<div'+(t.includes('不展示')||t.includes('无法展示')?' class="warn"':'')+'>'+t+'</div>').join('');
+}
+document.querySelectorAll('#limit select,#limit input').forEach(e=>e.addEventListener('input',lc));lc();
+function hc(){
+const type=$('hc-type').value,cat=$('hc-cat').value,tier=$('hc-tier').value,band=$('hc-band').value,src=$('hc-src').value,cmp=$('hc-cmp').value==='1';
+const ord=num('hc-ord',0),war=Math.round(num('hc-war',30));
+const pro=type==='pro';
+['hc-cat','hc-tier','hc-band','hc-war'].forEach(i=>$(i).disabled=!pro);
+$('hc-src').disabled=!pro||cat!=='acct';
+const st=[];
+const set=(k,v,n)=>{$('hc-o'+k).textContent=v;$('hc-n'+k).textContent=n};
+if(type==='cons'){
+set(1,'—','个人寄售不适用');set(2,f(ord*.5),'验号期满后仍押 50%，分两期放');set(3,cmp?'停止放款':'—',cmp?'未放部分暂停发放':'无投诉');set(4,f(ord),cmp?'结案后按结论处理':'第 180 天全部到手');
+st.push('验号期满（第 1 天）：到手 '+f(ord*.5)+'。');st.push('第 90 天：再到手 '+f(ord*.3)+'。');st.push('第 180 天：再到手 '+f(ord*.2)+'。');
+if(cmp)st.push('有未结夺回投诉：停止放款；确认本人夺回则未放部分全部用于退款。');
+}else if(type==='sell'){
+set(1,'—','不适用');set(2,f(ord*.3),'30% 留存 180 天');set(3,'—','留存款作押金');set(4,f(ord),'第 180 天全部到手');
+st.push('成交当即：到手 '+f(ord*.7)+'。');st.push('第 180 天：再到手 '+f(ord*.3)+'。');
+if(cmp)st.push('该账号被原主夺回：留存的 '+f(ord*.3)+' 转给收号商。');
+}else if(band==='限制'){
+['1','2','3','4'].forEach(k=>set(k,'—',''));st.push('限制档：商品隐藏、不可上新，提现转人工审核。');
+}else{
+const eff=(band==='优选'||band==='标准')?tier:'Bronze';
+const acct=cat==='acct';
+const rate=!acct?0:src==='f'?0:src==='u'?.2:R[eff],rv=ord*rate;
+set(1,f(ord),'交付起至第 '+war+' 天');
+set(2,f(rv),acct?'准备金 '+Math.round(rate*100)+'%，满 180 天释放':'非账号品类无准备金');
+set(3,cmp?f(ord*2):'—',cmp?'涉事订单金额 × 2，至结案或 10 个工作日':'无投诉');
+set(4,f(ord),rv>0?'约第 181 天全部到手':'质保期满全部到手');
+st.push('交付至质保期满（第 '+war+' 天）：订单全额 '+f(ord)+' 冻结。');
+st.push('质保期满：'+f(ord-rv)+' 进入可提余额'+(acct&&src==='f'?'（一手托管的结算节点规则未写明）':'')+'。');
+if(rv>0)st.push('确认收货后第 180 天（约第 181 天）：准备金 '+f(rv)+' 释放。');
+if(cmp){st.push('夺回投诉立案：冻结 '+f(ord*2)+'，按可提余额、待结算款、准备金、保证金的顺序。');st.push('驳回：当日释放。确认上游夺回已赔付：释放。确认未赔付或本人夺回：用于赔付，另罚订单额 100%（中国卖家按协议 30%）。')}
+}
+$('hc-steps').innerHTML=st.map(t=>'<div>'+t+'</div>').join('');
+}
+document.querySelectorAll('#hold select,#hold input').forEach(e=>e.addEventListener('input',hc));hc();
+}
+
+{
+const $=i=>document.getElementById(i);
+const K={'优选':1,'标准':.9,'新手':.8,'新手未满 3 单':.6,'观察':.7,'限制':0};
+const D=[['A','优选',12,8,99,1,1],['B','标准',11,25,94,4,2],['C','观察',10,90,84,8,3],['D','新手',10.5,30,95,3,2]];
+$('sk-in').innerHTML=D.map((d,i)=>'<tr><td>'+d[0]+'</td><td><select data-k="t">'+Object.keys(K).map(k=>'<option'+(k===d[1]?' selected':'')+'>'+k+'</option>').join('')+'</select></td>'+['p','m','o','r','b'].map((k,j)=>'<td><input data-k="'+k+'" type="number" min="0" step="0.1" value="'+d[j+2]+'" inputmode="decimal"></td>').join('')+'</tr>').join('');
+const cl=v=>Math.max(0,Math.min(1,v));
+function sk(){
+ const p10=parseFloat($('sk-p10').value)||0,p90=parseFloat($('sk-p90').value)||0;
+ const rows=[...$('sk-in').querySelectorAll('tr')].map((tr,i)=>{const g=k=>{const e=tr.querySelector('[data-k="'+k+'"]');return k==='t'?e.value:(parseFloat(e.value)||0)};return {n:D[i][0],t:g('t'),p:g('p'),m:g('m'),o:g('o'),r:g('r'),b:g('b')}});
+ const live=rows.filter(x=>K[x.t]>0&&x.p>0),minP=Math.min(...live.map(x=>x.p));
+ live.forEach(x=>{x.k=K[x.t];x.pi=minP/x.p;x.sp=p90>p10?cl(1-(x.m-p10)/(p90-p10)):1;x.sv=100*(.4*cl((x.o-80)/19)+.4*cl((10-x.r)/9)+.2*cl((5-x.b)/5));x.s=x.k*(.6*x.pi+.25*x.sp+.15*x.sv/100)});
+ live.sort((a,b)=>b.s-a.s);
+ const def=live.find(x=>x.t==='优选'||x.t==='标准');
+ const hid=rows.filter(x=>!(K[x.t]>0&&x.p>0));
+ $('sk-out').innerHTML=live.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x.n+'（'+x.t+'）</td><td>'+x.k.toFixed(2)+'</td><td>'+x.pi.toFixed(3)+'</td><td>'+x.sp.toFixed(3)+'</td><td>'+x.sv.toFixed(1)+'</td><td><b>'+x.s.toFixed(3)+'</b></td><td>'+(x===def?'<span class="chip ok">默认购买位</span>':'')+'</td></tr>').join('')+hid.map(x=>'<tr><td>—</td><td>'+x.n+'（'+x.t+'）</td><td colspan="5">不展示</td><td></td></tr>').join('');
+ const cheap=live.slice().sort((a,b)=>a.p-b.p)[0],w=[];
+ if(live.length){w.push('排第一的是 '+live[0].n+'（'+live[0].t+'）。');
+ if(cheap&&cheap!==live[0])w.push('价格最低的是 '+cheap.n+'（'+cheap.t+'），排第 '+(live.indexOf(cheap)+1)+'：价格优势不足以抵消档位系数、速度和服务分的差距。');
+ w.push(def?'默认购买位给 '+def.n+'，即优选与标准卖家中排序分最高者。':'没有优选或标准卖家，默认购买位空缺。');
+ const nv=live.filter(x=>x.t.startsWith('新手'));if(nv.length)w.push('优选加标准卖家少于 8 个时，新手 '+nv.map(x=>x.n).join('、')+' 可占每页第 4 位或第 9 位的保留位（未满 3 单只能占第 9 位）。')}
+ $('sk-why').textContent=w.join('');
+}
+document.querySelectorAll('#st-calc input,#st-calc select').forEach(e=>e.addEventListener('input',sk));sk();
+}
+
+{
+const $=i=>document.getElementById(i);
+const SRC=['一手托管','可溯源多手','无溯源多手'],TIER=['优选','标准','个人寄售','新手','观察','限制'];
+const TG={'优选':0,'标准':1,'个人寄售':1,'新手':2,'观察':3},TN=['优选','标准与个人寄售','新手','观察'];
+const D=[['挂牌 1','无溯源多手','优选'],['挂牌 2','可溯源多手','标准'],['挂牌 3','可溯源多手','观察'],['挂牌 4','可溯源多手','优选'],['挂牌 5','无溯源多手','新手'],['挂牌 6','一手托管','个人寄售'],['挂牌 7','可溯源多手','标准']];
+const opt=(a,s)=>a.map(k=>'<option'+(k===s?' selected':'')+'>'+k+'</option>').join('');
+$('sd-in').innerHTML=D.map(d=>'<tr><td>'+d[0]+'</td><td><select data-k="s">'+opt(SRC,d[1])+'</select></td><td><select data-k="t">'+opt(TIER,d[2])+'</select></td></tr>').join('');
+function sd(){
+ const acct=$('sd-cat').value==='acct';
+ const rows=[...$('sd-in').querySelectorAll('tr')].map((tr,i)=>{const s=tr.querySelector('[data-k="s"]'),t=tr.querySelector('[data-k="t"]');
+  [...t.options].forEach(o=>{if(o.value==='个人寄售')o.disabled=!acct});
+  if(!acct&&t.value==='个人寄售')t.value='标准';
+  const cons=acct&&t.value==='个人寄售';if(cons)s.value='一手托管';
+  s.disabled=!acct||cons;
+  return {n:D[i][0],s:s.value,t:t.value,si:acct?SRC.indexOf(s.value):0}});
+ const live=rows.filter(r=>r.t!=='限制'),hid=rows.filter(r=>r.t==='限制');
+ live.forEach(r=>r.ti=TG[r.t]);
+ live.sort((a,b)=>a.si-b.si||a.ti-b.ti);
+ const same=(a,b)=>a&&b&&a.si===b.si&&a.ti===b.ti;
+ let html='';
+ live.forEach((r,i)=>{let a=i,b=i;while(same(live[a-1],r))a--;while(same(live[b+1],r))b++;
+  const pos=a===b?String(i+1):(a+1)+'–'+(b+1),p=live[a-1];let by;
+  if(a!==b)by='与同组挂牌并列，先后由相关性与新近度决定（算法待确认）';
+  else if(!p)by=acct?'来源等级与档位都在最前的一组':'档位在最前的一组';
+  else if(acct&&p.si!==r.si)by='来源等级：'+r.s+' 排在 '+p.s+' 之后';
+  else{const nm=i=>acct?TN[i]:TN[i].replace('与个人寄售','');by='卖家档位：'+nm(r.ti)+' 排在 '+nm(p.ti)+' 之后'}
+  html+='<tr><td>'+pos+'</td><td>'+r.n+'</td><td>'+(acct?r.s:'—')+'</td><td>'+(r.t==='个人寄售'?'个人寄售（按标准）':r.t)+'</td><td>'+by+'</td></tr>'});
+ html+=hid.map(r=>'<tr><td>—</td><td>'+r.n+'</td><td colspan="2">限制档</td><td>不展示</td></tr>').join('');
+ $('sd-out').innerHTML=html;
+ const w=[];
+ if(acct){const x=live.find(r=>r.si<2&&r.ti===3),y=live.find(r=>r.si===2&&r.ti===0);
+  if(x&&y)w.push(x.n+'（'+x.s+'，观察档）排在 '+y.n+'（无溯源多手，优选档）之前：来源等级在档位之前，档位再高也越不过来源等级。');
+  w.push('账号依次比较来源等级、卖家档位；两项都相同的挂牌并列，再由相关性与新近度排先后。');
+  if(live.some(r=>r.s==='一手托管'))w.push('一手托管要经个人寄售或经平台收号进入，属于第二期；第一期实际只有可溯源多手、无溯源多手两组。')}
+ else w.push('代练、陪练没有来源等级，只按卖家档位分四组；同一档位的挂牌并列，再由相关性与新近度排先后。');
+ if(hid.length)w.push('限制档卖家的挂牌不展示。');
+ $('sd-why').textContent=w.join('');
+}
+document.querySelectorAll('#st-demo select').forEach(e=>e.addEventListener('input',sd));sd();
+}
+
+</script>
+</body>
+</html>
